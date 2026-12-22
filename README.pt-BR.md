@@ -188,6 +188,8 @@ python make_provenance.py --verify
 ```
 
 A raiz do selo da `0.1.0` é o campo `root` de `runs/v0.1.0/manifest.json`; o comando
+
+Errata: as edições 0.1.0 e 0.1.1 trazem um limite mais apertado do que o arredondamento permite (94,74%, agora 94,44%) e três casos numéricos extremos; veja [ERRATA.md](ERRATA.md).
 acima a imprime. A `0.1.1` só acrescenta o artigo e os metadados, então o selo não mudou. O README, as imagens dele e
 as notas de teoria ficam fora do selo; os números deles são travados por testes.
 

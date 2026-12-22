@@ -119,3 +119,21 @@ def test_domain_is_enforced(bad):
     base.update(bad)
     with pytest.raises(ValueError):
         Params(**base)
+
+
+def test_tiny_rates_and_huge_k_keep_their_precision():
+    """1 - (1 - s) ** k must not collapse to 0 or leave [0, 1] when s is below machine epsilon."""
+    import math
+
+    from ceiling import sensitivities
+
+    assert fix_probability(1e-17, 0.0, 10**18) == pytest.approx(1 - math.exp(-10), rel=1e-9)
+    assert survival(1.0, 1.2e-16, 10**18) == pytest.approx(0.0, abs=1e-9)
+    for f, b, k in ((1.0, 1.2e-16, 10**18), (0.5, 1e-17, 10**20), (1e-17, 1.0, 10**18)):
+        assert 0.0 <= survival(f, b, k) <= 1.0
+    assert survival(1.0, 0.5, 60) == pytest.approx(0.5**60, rel=1e-9)  # no final cancellation
+    assert fix_probability(0.5, 0.0, 10**400) == 1.0  # a huge k does not overflow
+    assert survival(0.5, 0.5, 10**400) == pytest.approx(0.5 / 0.75, rel=1e-12)
+    # the boundary case c = 0, e = 1 has a one-point domain for c: no derivative, not a crash
+    out = sensitivities(Params(R=0.5, G=0.5, d_g=0.5, d_r=0.5, c=0.0, k=5, e=1.0))
+    assert math.isnan(out["dceiling_dc"]) and math.isnan(out["daccuracy_dc"])

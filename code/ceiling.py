@@ -25,6 +25,7 @@ never sees. The linear pipeline of the literature is the special case ``r = 0``.
 
 from __future__ import annotations
 
+import math
 from dataclasses import asdict, dataclass, replace
 
 
@@ -86,6 +87,30 @@ class Params:
         return replace(self, **changes)
 
 
+def _power_decay(decrement: float, k: int) -> float:
+    """Return ``(1 - decrement) ** k`` for ``0 <= decrement <= 1``, exactly at the extremes."""
+    if decrement >= 1.0:
+        return 1.0 if k == 0 else 0.0
+    if decrement <= 0.0 or k == 0:
+        return 1.0
+    kf = float(k) if k < 10**300 else math.inf
+    return math.exp(kf * math.log1p(-decrement))
+
+
+def _one_minus_power(decrement: float, k: int) -> float:
+    """Return ``1 - (1 - decrement) ** k`` for ``0 <= decrement <= 1`` without cancellation.
+
+    Passing the decrement itself (not ``1 - decrement``) keeps the precision for rates below
+    machine epsilon and for huge ``k``.
+    """
+    if decrement >= 1.0:
+        return 1.0
+    if decrement <= 0.0:
+        return 0.0
+    kf = float(k) if k < 10**300 else math.inf
+    return -math.expm1(kf * math.log1p(-decrement))
+
+
 def fix_probability(q: float, e: float, k: int) -> float:
     """Return the probability that a flagged error is fixed within ``k`` rounds.
 
@@ -110,7 +135,7 @@ def fix_probability(q: float, e: float, k: int) -> float:
     s = q + e
     if s <= 0.0 or k == 0:
         return 0.0
-    return q / s * (1.0 - (1.0 - s) ** k)
+    return q / s * _one_minus_power(s, k)
 
 
 def survival(f: float, b: float, k: int) -> float:
@@ -134,12 +159,13 @@ def survival(f: float, b: float, k: int) -> float:
     float
         Survival probability; 1 when ``f * b == 0`` or ``k == 0``.
     """
-    loop = f * (1.0 - b)
     if f * b == 0.0 or k == 0:
         return 1.0
-    if loop >= 1.0:  # f = 1 and b = 0 is excluded above; loop < 1 otherwise
-        return 1.0
-    return 1.0 - f * b * (1.0 - loop**k) / (1.0 - loop)
+    # omega = 1 - f (1 - b), written without the cancellation of 1 - (f (1 - b))
+    omega = (1.0 - f) + f * b
+    # 1 - f b (1 - loop**k) / omega with omega = (1 - f) + f b, rearranged to avoid the final
+    # subtraction when the survival is tiny
+    return ((1.0 - f) + f * b * _power_decay(omega, k)) / omega
 
 
 def components(p: Params) -> dict[str, float]:
@@ -281,6 +307,9 @@ def sensitivities(p: Params) -> dict[str, float]:
         v = getattr(p, name)
         lo, hi = max(0.0, v - h), min(1.0 - (p.e if name == "c" else 0.0), v + h)
         plo, phi = p.with_(**{name: lo}), p.with_(**{name: hi})
+        if hi <= lo:  # a one-point domain (c = 0 with e = 1): the derivative does not exist
+            out[f"dceiling_d{name}"] = out[f"daccuracy_d{name}"] = float("nan")
+            continue
         out[f"dceiling_d{name}"] = (ceiling(phi) - ceiling(plo)) / (hi - lo)
         out[f"daccuracy_d{name}"] = (accuracy(phi) - accuracy(plo)) / (hi - lo)
     return out
