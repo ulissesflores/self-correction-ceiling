@@ -57,4 +57,4 @@ jobs:
         run: python -m pip install "ruff==0.17.4" "interrogate==1.7.0"
       - run: ruff format --no-cache --check .
       - run: ruff check --no-cache .
-      - run: interrogate -c pyproject.toml code scripts tests run_all.py make_provenance.py
+      - run: interrogate -c pyproject.toml code scripts tests assets run_all.py make_provenance.py
