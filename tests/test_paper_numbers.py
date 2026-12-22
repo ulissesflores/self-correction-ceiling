@@ -79,10 +79,12 @@ def test_component_deltas():
 
 
 def test_fixer_bound():
-    """At most 1/18 (5.6%) of compile-flagged queries became correct (rounding allowed in both totals); >= 94.4% silenced.
+    """At most 1/18 (5.6%) of compile-flagged queries became correct; >= 94.4% silenced.
 
-    A bound on rating transitions that assumes the fixer broke no correct query and made no compiling
-    query stop compiling (docs/THEORY.md); not a measured silencing rate.
+    Rounding is allowed in both totals.
+
+    A bound on rating transitions that assumes the fixer broke no correct query and made no
+    compiling query stop compiling (docs/THEORY.md); not a measured silencing rate.
     """
     assert L["fixer_fixed_to_correct_share_max"] == pytest.approx(0.0556)
     assert L["fixer_silenced_share_min"] == pytest.approx(0.9444)

@@ -26,7 +26,6 @@ never sees. The linear pipeline of the literature is the special case ``r = 0``.
 from __future__ import annotations
 
 import math
-
 from dataclasses import asdict, dataclass, replace
 
 
@@ -89,7 +88,7 @@ class Params:
 
 
 def _power_decay(decrement: float, k: int) -> float:
-    """Return ``(1 - decrement) ** k`` for ``0 <= decrement <= 1`` without cancellation or overflow."""
+    """Return ``(1 - decrement) ** k`` for ``0 <= decrement <= 1``, exactly at the extremes."""
     if decrement >= 1.0:
         return 1.0 if k == 0 else 0.0
     if decrement <= 0.0 or k == 0:
