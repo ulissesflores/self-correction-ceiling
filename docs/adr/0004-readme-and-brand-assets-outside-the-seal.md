@@ -43,7 +43,7 @@ copy without network) checked the README, the theory notes and the sealed code a
    `CITATION.cff`, `codemeta.json` and `.zenodo.json`. `docs/THEORY.md` and `REPRODUCIBILITY.md` state the conditions
    (acceptance rule, positive repair, no corruption), the endpoint conventions, the notation of `S`, and how the chain
    can and cannot be replaced.
-5. Defects in sealed files are not edited. They need a new release with a new run id and an independently anchored root:
+5. (Fixed 2026-12-22 in run `v0.1.2`, see ERRATA.md: the 94.74% bound, the precision of `fix_probability` and `survival`, the division by zero in `sensitivities`, the rewriting of an existing run id.) Defects in sealed files are not edited. They need a new release with a new run id and an independently anchored root:
    the 94.74% share and its test (`output/results.json`, `tests/test_paper_numbers.py`, derived from `(d_score + 1) / d_compile`
    with the numerator allowing rounding and the denominator exact); the finite-optimum search in `code/analysis.py`; loss of
    precision of `fix_probability` and `survival` for tiny rates and huge `k`, and a division by zero in `sensitivities`

@@ -188,6 +188,8 @@ python make_provenance.py --verify
 ```
 
 The root of the seal of `0.1.0` is the `root` field of `runs/v0.1.0/manifest.json`; the command
+
+Errata: editions 0.1.0 and 0.1.1 carry a bound tighter than rounding allows (94.74%, now 94.44%) and three numerical edge cases; see [ERRATA.md](ERRATA.md).
 above prints it. `0.1.1` adds only the paper and metadata, so the seal is unchanged. The README, its pictures and
 the theory notes are outside the seal; their numbers are locked by tests instead.
 

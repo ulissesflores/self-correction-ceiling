@@ -188,6 +188,8 @@ python make_provenance.py --verify
 ```
 
 La radice del sigillo della `0.1.0` è il campo `root` di `runs/v0.1.0/manifest.json`; il comando
+
+Errata: le edizioni 0.1.0 e 0.1.1 contengono un limite più stretto di quanto consenta l'arrotondamento (94,74%, ora 94,44%) e tre casi numerici estremi; vedi [ERRATA.md](ERRATA.md).
 qui sopra la stampa. La `0.1.1` aggiunge solo l'articolo e i metadati, quindi il sigillo non è cambiato. Il README, le sue immagini e
 le note di teoria stanno fuori dal sigillo; i loro numeri sono vincolati da test.
 

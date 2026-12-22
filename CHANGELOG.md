@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project follows
 [Semantic Versioning](https://semver.org/). Versions below 1.0.0 are pre-release.
 
+## [Unreleased] - 2026-12-22
+
+### Fixed
+
+- `code/ceiling.py`: `fix_probability` and `survival` keep their precision for rates below machine epsilon and huge `k`; `sensitivities` returns NaN, not a crash, on the one-point domain `c = 0, e = 1`.
+- `code/analysis.py`: the silenced-share bound allows rounding in the compile difference too: 0.9474 -> 0.9444 (see ERRATA.md).
+- `make_provenance.py`: the chain is append-only; sealing an existing run id fails, and an existing run directory is never reused.
+- New seal: run `v0.1.2`.
+
 ## [0.1.1] - 2026-11-07
 
 ### Added

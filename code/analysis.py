@@ -123,10 +123,11 @@ def linkedin_block(table: dict) -> dict:
         "knowledge_graph": delta("A.1", "A.4"),
     }
     # Published values are integers, so the true score change of the fixer lies within +-1 pp of
-    # the published difference. Upper bound on the share of compile-flagged queries the fixer
-    # turned into correct ones: (d_score + 1) / d_compile.
+    # the published difference, and so does the compile difference (each is a difference of two
+    # rounded totals). Upper bound on the share of compile-flagged queries the fixer turned into
+    # correct ones: (d_score + 1) / (d_compile - 1).
     fx = deltas["query_fixer"]
-    fixed_to_correct_max = (fx["d_score_pp"] + 1) / fx["d_compile_pp"]
+    fixed_to_correct_max = (fx["d_score_pp"] + 1) / (fx["d_compile_pp"] - 1)
     # Descriptive association across the 13 ablation configurations; they share components, so
     # this is not a causal effect.
     m = np.array([table["rows"][k]["values"] for k in table["rows"]], dtype=float)

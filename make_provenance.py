@@ -45,7 +45,7 @@ sys.path.insert(0, str(ROOT / "code"))
 import freeze_env  # noqa: E402
 import provenance_chain as pc  # noqa: E402
 
-RUN_ID = "v0.1.0"
+RUN_ID = "v0.1.2"
 STAGES = ROOT / "configs" / "stages.json"
 RUNS = ROOT / "runs"
 MANIFEST = RUNS / RUN_ID / "manifest.json"
@@ -221,11 +221,14 @@ def build() -> dict:
     """Seal the current files: write manifest, sha256sums and chain line; return the manifest."""
     if not (ROOT / "env.json").exists():
         freeze_env.main(["--root", str(ROOT)])
-    previous_lines = [x for x in _chain() if x["run_id"] != RUN_ID]
+    previous_lines = _chain()
+    if any(x["run_id"] == RUN_ID for x in previous_lines):
+        # the chain is append-only: a sealed run id is never rewritten, a new release takes a new id
+        raise SystemExit(f"run id {RUN_ID} is already in runs/CHAIN.jsonl; choose a new RUN_ID")
     prev = previous_lines[-1]["chain_head"] if previous_lines else ""
     stages_cfg = json.loads(STAGES.read_text(encoding="utf-8"))
     prov = pc.build_chain(ROOT, stages_cfg, prev)
-    MANIFEST.parent.mkdir(parents=True, exist_ok=True)
+    MANIFEST.parent.mkdir(parents=True)  # exclusive: an existing run directory is never reused
     MANIFEST.write_text(json.dumps(prov, indent=2) + "\n", encoding="utf-8")
     pc.write_sha256sums(prov, MANIFEST.parent / "sha256sums.txt")
     line = {

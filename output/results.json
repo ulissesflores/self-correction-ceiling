@@ -156,8 +156,8 @@
       "share_3plus": 77,
       "share_4_or_5": 53
     },
-    "fixer_fixed_to_correct_share_max": 0.0526,
-    "fixer_silenced_share_min": 0.9474,
+    "fixer_fixed_to_correct_share_max": 0.0556,
+    "fixer_silenced_share_min": 0.9444,
     "rows": {
       "A.1": {
         "compile": 88,
