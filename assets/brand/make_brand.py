@@ -395,6 +395,7 @@ def _vars(f: dict, lang: str) -> dict:
     }
     if MARKS[lang]["rtl"]:
         v = {k: "\u2066" + x + "\u2069" for k, x in v.items()}
+        v["g"] = "4 ומעלה"
     return v
 
 
@@ -415,7 +416,7 @@ SPEC = {
     "text": {
         "en": dict(
             title="The self-correction ceiling",
-            tag="In the public ablation of a text-to-SQL bot, adding the query fixer raised the share that compiles by {d_c} points and the share rated 4+ by {d_q}.",
+            tag="In the public ablation of a text-to-SQL bot, adding the query fixer raised the share that compiles by {d_c} points; the share rated 4+ changed by {d_q}.",
             chips="ceiling 1 - U  ·  Monte Carlo known-answer test  ·  one public ablation  ·  sealed SHA-256 chain",
             cards=[
                 "points more queries compile with the query fixer (B.2 to B.3): {c_no} to {c_yes}",
@@ -434,7 +435,7 @@ SPEC = {
         ),
         "pt-BR": dict(
             title="O teto da autocorreção",
-            tag="Na ablação pública de um bot de texto para SQL, acrescentar o corretor de consultas elevou em {d_c} pontos a parcela que compila e em {d_q} a parcela nota 4+.",
+            tag="Na ablação pública de um bot de texto para SQL, o corretor de consultas elevou em {d_c} pontos a parcela que compila; a com nota 4+ variou {d_q}.",
             chips="teto 1 - U  ·  teste de resposta conhecida por Monte Carlo  ·  uma ablação pública  ·  cadeia SHA-256 selada",
             cards=[
                 "pontos a mais de consultas que compilam com o corretor (B.2 para B.3): {c_no} para {c_yes}",
@@ -453,7 +454,7 @@ SPEC = {
         ),
         "es": dict(
             title="El techo de la autocorrección",
-            tag="En la ablación pública de un bot de texto a SQL, añadir el corrector de consultas subió {d_c} puntos la parte que compila y {d_q} la parte con nota 4+.",
+            tag="En la ablación pública de un bot de texto a SQL, añadir el corrector de consultas subió {d_c} puntos la parte que compila; la parte con nota 4+ varió {d_q}.",
             chips="techo 1 - U  ·  prueba de respuesta conocida con Monte Carlo  ·  una ablación pública  ·  cadena SHA-256 sellada",
             cards=[
                 "puntos más de consultas que compilan con el corrector (B.2 a B.3): {c_no} a {c_yes}",
@@ -472,7 +473,7 @@ SPEC = {
         ),
         "it": dict(
             title="Il tetto dell'autocorrezione",
-            tag="Nell'ablazione pubblica di un bot da testo a SQL, aggiungere il correttore di query ha alzato di {d_c} punti la quota che compila e di {d_q} quella con voto 4+.",
+            tag="Nell'ablazione pubblica di un bot da testo a SQL, il correttore di query ha alzato di {d_c} punti la quota che compila; quella con voto 4+ di {d_q}.",
             chips="tetto 1 - U  ·  test a risposta nota con Monte Carlo  ·  un'ablazione pubblica  ·  catena SHA-256 sigillata",
             cards=[
                 "punti in più di query che compilano con il correttore (da B.2 a B.3): da {c_no} a {c_yes}",
@@ -491,21 +492,21 @@ SPEC = {
         ),
         "he": dict(
             title="תקרת התיקון העצמי",
-            tag="באבלציה הציבורית של בוט טקסט ל-SQL, הוספת מתקן השאילתות העלתה ב-{d_c} נקודות את שיעור הקומפילציה וב-{d_q} את שיעור הציון {g}.",
+            tag="באבלציה הציבורית של בוט טקסט ל-SQL, מתקן השאילתות העלה ב-{d_c} נקודות את שיעור הקומפילציה; הציון {g} השתנה ב-{d_q}.",
             chips="תקרה 1 - U  ·  בדיקת תשובה ידועה במונטה קרלו  ·  אבלציה ציבורית אחת  ·  שרשרת SHA-256 חתומה",
             cards=[
                 "נקודות יותר שאילתות שמתקמפלות עם המתקן (B.2 ל-B.3): מ-{c_no} ל-{c_yes}",
                 "נקודות יותר שאילתות בציון {g} של השופט: מ-{q_no} ל-{q_yes}",
                 "שגיאה שקטה עם המתקן, חסומה בסכומים שפורסמו (מתקמפל, בלי ציון {g}); {s_no} בלעדיו",
-                "מתאם, על פני {n} תצורות, בין קומפילציה לציון {g}; כיסוי טבלאות: {r_t}",
+                "מתאם, על פני {n} תצורות, בין קומפילציה לציון {g}; אחזור טבלאות: {r_t}",
             ],
             chart_title="שיעור השאילתות (%) בלי המתקן ועם המתקן",
             note="טבלה 2 אצל Chen ואחרים (2025): הרצה אחת, שופט LLM אחד, בלי רווחי סמך. הפער בין העמודות הוא השגיאה השקטה.",
             rows=(
                 "B.2 בלי המתקן: מתקמפלות",
-                "B.2 בלי המתקן: ציון \u20664+\u2069",
+                "B.2 בלי המתקן: ציון 4 ומעלה",
                 "B.3 עם המתקן: מתקמפלות",
-                "B.3 עם המתקן: ציון \u20664+\u2069",
+                "B.3 עם המתקן: ציון 4 ומעלה",
             ),
         ),
     },
