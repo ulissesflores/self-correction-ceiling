@@ -1,0 +1,15 @@
+{
+  "compile_no": 76,
+  "rated_no": 47,
+  "silent_lo_no": 29,
+  "silent_hi_no": 53,
+  "compile_yes": 95,
+  "rated_yes": 47,
+  "silent_lo_yes": 48,
+  "silent_hi_yes": 53,
+  "d_compile": 19,
+  "d_rated": 0,
+  "corr_compile": 0.27,
+  "corr_recall": 0.91,
+  "n_configs": 13
+}

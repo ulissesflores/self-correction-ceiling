@@ -31,4 +31,4 @@ verbose = 1
 exclude = ["output", "runs", "build", ".venv"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "assets/brand"]
