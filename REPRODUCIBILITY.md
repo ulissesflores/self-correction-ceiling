@@ -10,7 +10,7 @@ only be checked against its own hash, not regenerated.
 |---|---|---|
 | Derivation (reproducible) | `output/results.json` from `data/linkedin_ablation.json` and the code; the Monte Carlo with fixed seeds | `python run_all.py` regenerates into `output/replicated/` and compares `results.json` byte for byte |
 | Frozen evidence (not re-runnable) | `data/linkedin_ablation.json`: integers copied from Table 2 and from Sections 3.3.4 and 4 of Chen et al. (2025), arXiv:2507.14372, with the SHA-256 of the PDF that was read | `make_provenance.py --verify` proves the file was not altered; it does not prove that the transcription is right |
-| Figures | `output/figures/*` | compared by `run_all.py` but a difference only warns: rendered images depend on the font rasteriser |
+| Figures | `output/figures/*` (inside the seal: their hash is part of the root) | regenerated and compared by `run_all.py`, where a byte difference only warns, because rendered images depend on the font rasteriser; the warning does not say whether the cause is rasterisation, a changed label or a changed value |
 
 ## Track 1 (light) and Track 2 (complete)
 
@@ -22,12 +22,16 @@ only be checked against its own hash, not regenerated.
   python run_all.py
   ```
 
-- **Track 2, exact environment of the sealed run.** `requirements.lock` is the verbatim freeze of
-  the environment that produced `output/` (CPython 3.13.9); `env.json` is the genesis of the chain.
-  Use it to reproduce the figures bit for bit.
+- **Track 2, the Python dependency snapshot of the sealed run.** `requirements.lock` is the verbatim freeze of
+  the Python packages of the environment that produced `output/` (CPython 3.13.9, macOS arm64); `env.json` is
+  the genesis of the chain. It pins package versions only: operating system, architecture, system fonts and native
+  rendering libraries are not recreated, so figures may still differ at byte level. `requirements.lock` and
+  `requirements.txt` are not among the sealed paths.
 
 `python run_all.py --publish` writes the sealed paths and re-seals; it is the only mode that does,
-and it seals only if the regeneration and the tests passed.
+and it seals only if the regeneration and the tests passed. It writes the outputs before the tests run, so a
+failed run can leave overwritten outputs on disk; restore them from version control before trying again.
+Plain `python make_provenance.py` (without `--verify`) builds a seal directly, bypassing the tests.
 
 ## The provenance chain
 
@@ -39,7 +43,10 @@ environment -> code -> data -> scores -> figures
 
 Each stage hashes to 32 bytes (the SHA-256 of one file, or an RFC 6962 Merkle tree over a set of
 files); the stages fold into one root with a domain-separated hash link; the root and the head of
-the chain are written to `runs/v0.1.0/manifest.json`, and `runs/CHAIN.jsonl` links runs append-only.
+the chain are written to `runs/v0.1.0/manifest.json`, and `runs/CHAIN.jsonl` links runs. The builder rewrites the record of a run id it already holds, so the
+chain does not by itself prevent replacing `v0.1.0` with a consistent set of new files: the expected root has to
+be anchored outside the repository (the Zenodo archive of the release, and the root quoted in the notes of the
+release), and a changed output needs a new run id.
 `python make_provenance.py --verify` recomputes everything from the files on disk and exits with the
 number of problems found.
 
