@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/brand/banner-it-dark.svg">
-  <img alt="Nell'ablazione pubblica di un bot da testo a SQL, aggiungere il correttore di query ha alzato di 19 punti la quota che compila; la quota con voto 4+ è variata di 0." src="assets/brand/banner-it-light.svg" width="100%">
+  <img alt="Nell'ablazione pubblica di un bot da testo a SQL, la quota che compila è di 19 punti più alta con il correttore; quella con voto 4+ differisce di 0." src="assets/brand/banner-it-light.svg" width="100%">
 </picture>
 
 [English](README.md) · [Português (Brasil)](README.pt-BR.md) · [Español](README.es.md) · **Italiano** · [עברית](README.he.md)
@@ -11,7 +11,7 @@
 [![Codice: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue.svg)](LICENSE)
 [![Contenuto: CC BY 4.0](https://img.shields.io/badge/content-CC%20BY%204.0-lightgrey.svg)](LICENSES/CC-BY-4.0.txt)
 [![Python](https://img.shields.io/badge/python-%E2%89%A53.11-blue.svg)](.github/workflows/ci.yml)
-[![Test](https://img.shields.io/badge/tests-published_numbers_asserted-brightgreen.svg)](tests/test_paper_numbers.py)
+[![Test](https://img.shields.io/badge/tests-selected_numbers_asserted-brightgreen.svg)](tests/test_paper_numbers.py)
 [![Provenienza](https://img.shields.io/badge/reproducible-SHA--256_chain-success.svg)](REPRODUCIBILITY.md)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18559/badge)](https://www.bestpractices.dev/projects/18559)
 
@@ -20,20 +20,15 @@
 </div>
 
 > [!IMPORTANT]
-> **Risultato.** Nell'ablazione pubblica del LinkedIn SQL Bot (Chen et al., 2025, Tabella 2; una esecuzione,
-> giudice LLM, senza intervalli di confidenza), aggiungere il correttore di query senza l'agente ricercatore
-> (B.2 -> B.3, senza ritorno al recupero) ha alzato di **19 punti** la quota di query che compilano
-> (dal 76% al 95%), mentre la quota con voto 4+ è variata di **0 punti** (47% in entrambi i casi). L'errore silenzioso (compila, senza voto 4+) non è osservato;
-> i totali pubblicati lo limitano soltanto: **29-53%** senza il correttore e **48-53%** con esso, una variazione
-> tra **-5 e +24** punti. L'affermazione solida è il secondo intervallo: con il correttore, circa metà
-> delle domande riceve una query che compila senza voto 4+. Nelle 13 configurazioni, la correlazione
-> della compilazione con la quota con voto 4+ è 0,27, e quella del recall delle tabelle con essa 0,91. Sono totali pubblicati; illustrano
-> ciò che i totali identificano e ciò che non identificano, e non distinguono il modello del tetto da altre
-> spiegazioni.
+> **Risultato.** Nell'ablazione pubblica del LinkedIn SQL Bot (Chen et al., 2025, Tabella 2; un'esecuzione, un giudice
+> LLM, senza intervalli di confidenza), la quota di query che compilano è di **19 punti** più alta con il correttore di query, e la quota
+> con voto 4+ differisce di **0**. L'errore silenzioso (query che compila senza voto 4+) non è osservato. I numeri
+> interi stampati lo collocano al **48-53%** delle domande con il correttore. Non dicono che cosa abbia causato il
+> correttore, né distinguono il modello del tetto da altre spiegazioni.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/brand/cards-it-dark.svg">
-  <img alt="+19 punti in più di query compilano con il correttore, dal 76% al 95%; 0 punti in più con voto 4+, dal 47% al 47%; errore silenzioso con il correttore limitato a 48-53% (29-53% senza); correlazione tra compilare e voto 4+ di 0,27 su 13 configurazioni, recall delle tabelle 0,91." src="assets/brand/cards-it-light.svg" width="100%">
+  <img alt="+19 punti nella quota che compila: 95% con il correttore, 76% senza; 0 punti nella quota con voto 4+: 47% con il correttore, 47% senza; 48-53% errore silenzioso con il correttore: un limite, non una misura (29-53% senza); 0,27 correlazione del compilare con la quota 4+; del recall tabelle con essa: 0,91." src="assets/brand/cards-it-light.svg" width="100%">
 </picture>
 
 Questo repository è il pacchetto di accompagnamento di uno studio sul tetto di accuratezza delle pipeline agentiche da
@@ -57,7 +52,8 @@ sono quelli dell'esecuzione sigillata `runs/v0.1.0`. Non esiste ancora un'edizio
    probabilità positiva di riparazione per ogni classe non vuota di errori segnalati. Corollari: senza silenziamento e
    senza corruzione, il correttore `(c, k)` fissa la velocità, non il tetto; senza ritorno al recupero il tetto
    scende a `R[G + (1-G)d_g] + (1-R)G0`; con silenziamento `e > 0` il limite è `c/(c+e)` degli errori di
-   generazione segnalati e `rc/(rc+e)` degli errori di recupero segnalati, quindi il tetto non è raggiunto; con falsi
+   generazione segnalati e `rc/(rc+e)` degli errori di recupero segnalati, quindi l'accuratezza resta
+   sotto il tetto ogni volta che un errore segnalato è alla portata del correttore; con falsi
    positivi (`f b > 0`) più round possono ridurre l'accuratezza; un'identità di eterogeneità
    `E[A] - A(E[R], E[G]) = Cov(R, G)(S - d_g F)`. Vedi [`docs/THEORY.md`](docs/THEORY.md).
 2. **Un test a risposta nota.** Una simulazione a livello di evento, che non chiama mai la forma chiusa, concorda
@@ -84,7 +80,7 @@ comporli per il testo a SQL multiagente con validatore prevalentemente determini
 | Forma chiusa | quattro termini additivi, catena di Markov assorbente per errore ([`code/ceiling.py`](code/ceiling.py)) |
 | Test a risposta nota | 4 insiemi di parametri x 2 seed x 200.000 domande, abs(z) max = 2,186 |
 | Evidenza pubblica | Tabella 2 di arXiv:2507.14372 (13 configurazioni), Sezioni 3.3.4 e 4 |
-| Numeri pubblicati | aggregati in [`output/results.json`](output/results.json), verificati con asserzioni in [`tests/test_paper_numbers.py`](tests/test_paper_numbers.py) |
+| Numeri pubblicati | aggregati in [`output/results.json`](output/results.json); una selezione è verificata con asserzioni in [`tests/test_paper_numbers.py`](tests/test_paper_numbers.py) |
 | Sigillo | `environment -> code -> data -> scores -> figures`, alberi di Merkle RFC 6962 collegati in un'unica radice |
 
 ## Guardalo in azione
@@ -97,7 +93,7 @@ comporli per il testo a SQL multiagente con validatore prevalentemente determini
 ## Avvio rapido
 
 ```bash
-python -m venv .venv && . .venv/bin/activate
+python3 -m venv .venv && . .venv/bin/activate
 python -m pip install -r requirements.txt
 python make_provenance.py --verify   # integrità del sigillo versionato
 python run_all.py                    # replicazione: rigenera, confronta, testa, verifica
@@ -111,7 +107,7 @@ Fine attesa di `python run_all.py` (puntini di pytest e righe "wrote" omessi):
 [OK] figures (en) (1 s)
 [SAME] results.json
 [SAME] figures/fig_anatomy_pt.png
-  ... (gli altri quindici file di figura: SAME, o WARN se differisce solo il rasterizzatore)
+  ... (gli altri quindici file di figura: SAME, o WARN per qualsiasi byte diverso)
 [OK] tests (1 s)
 [OK] chain verified: root <64 hex> · chain_head <64 hex>
 [OK] provenance verify (0 s)
@@ -122,10 +118,11 @@ run_all: GREEN
 
 L'errore silenzioso `S` (compila, senza voto 4+) è limitato dai totali pubblicati `C` (compila) e
 `Q` (voto 4+): `max(0, C - Q) <= S <= min(C, 100 - Q)`. Con `C >= Q` (ogni riga qui sotto) il limite inferiore è uguale a `S` solo se ogni
-query con voto 4+ compila; gli intervalli sono calcolati sugli interi pubblicati. `S` non è `U`: la
-parte di `U` senza voto 4+ sta dentro `S`, ma la parte che il giudice valuta 4+ non è misurata, quindi i
-totali non danno un limite superiore per `U` oltre al banale `100 U <= C` (`C` è una percentuale, `U` una
-frazione).
+query con voto 4+ compila; gli intervalli sono calcolati sugli interi stampati. Ammettendo
+l'arrotondamento di ciascun totale, l'intervallo di B.3 è 47-53,5. `S` non è `U`. Se
+ogni query non segnalata compila, allora `100 U <= C` (`C` è una percentuale, `U` una frazione) e la parte di `U` senza
+voto 4+ sta dentro `S`; la parte che il giudice valuta 4+ non è misurata, quindi i totali non danno un limite superiore
+più stretto per `U`.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/brand/chart-it-dark.svg">
@@ -137,12 +134,15 @@ frazione).
 | B.2, senza il correttore di query | 76 | 47 | 29-53 |
 | B.3, con il correttore di query | 95 | 47 | 48-53 |
 | A.1, solo schemi | 88 | 9 | 79-88 |
-| A.4, con il grafo della conoscenza | 96 | 49 | 47-51 |
+| A.4, con cluster, attributi ed esempi | 96 | 49 | 47-51 |
 
-La variazione dell'intervallo da B.2 a B.3 cade in un punto qualunque tra -5 e +24 punti: i totali pubblicati stanno con un correttore che trasforma
-errori visibili in silenziosi, con nessun cambiamento e con un calo. `0` punti è la differenza tra due interi pubblicati, non
-prova di effetto assente. Solo una tabella appaiata per domanda (non compila, compila ma è errata, compila ed
-è corretta) separerebbe queste letture, e l'articolo originale non ne pubblica alcuna.
+La variazione di `S` da B.2 a B.3 sta tra -5 e +24 punti sugli interi stampati, e tra -6,5 e +25,5 con
+l'arrotondamento: i totali sono compatibili con un correttore che trasforma errori
+visibili in silenziosi, con nessun cambiamento e con un calo. `0` punti è la differenza tra due interi pubblicati, non
+prova di effetto assente. Incrociare compilazione e voto in ciascuna configurazione identificherebbe la variazione di `S`;
+seguire ogni domanda in entrambe identificherebbe le singole transizioni. L'articolo originale non pubblica né l'una né
+l'altra cosa. Nelle 13 configurazioni, la correlazione del compilare con la quota con voto 4+ è 0,27, e quella del recall
+delle tabelle 0,91; le configurazioni condividono componenti, quindi il dato è descrittivo.
 
 ![Ablazione pubblicata con l'intervallo identificato dell'errore silenzioso](output/figures/fig_ablation_en.png)
 
@@ -175,8 +175,8 @@ caso con i controlli proposti (`fig_architecture`); l'affermazione dietro ciascu
 | Affermato | Non affermato | Congelato |
 |---|---|---|
 | La Proposizione 1 e i suoi corollari valgono nel modello dichiarato | Che un sistema di produzione sia descritto dal modello, o che il suo validatore non riesamini mai una query accettata | `output/results.json` e `output/figures/`, sigillati |
-| L'aritmetica della Tabella 2 è quella stampata; gli intervalli identificati ne discendono senza ipotesi aggiuntive | Che i dati provino il meccanismo o lo distinguano da altre spiegazioni, o che il correttore sia la causa (una esecuzione, un giudice, senza intervalli) | `data/linkedin_ablation.json` (valori copiati dalla pagina, con l'hash del PDF) |
-| Il modello separa `R`, `G`, `d`, `c`, `r`, `e`, `f`/`b` | Che i parametri degli scenari stimino il caso, o che l'idea di un tetto di copertura sia nuova | Il sigillo di `runs/v0.1.0/` |
+| L'aritmetica della Tabella 2 è quella stampata; gli intervalli identificati ne discendono senza ipotesi aggiuntive | Che i dati provino il meccanismo o lo distinguano da altre spiegazioni, o che il correttore sia la causa (un'esecuzione, un giudice, senza intervalli) | `data/linkedin_ablation.json` (valori copiati dalla pagina, con l'hash del PDF) |
+| Il modello separa `R`, `G`, `d`, `c`, `r`, `e`, `f`/`b` | Che i parametri degli scenari stimino il caso, o che l'idea di un tetto di copertura sia nuova | Il sigillo di `runs/` |
 
 ## Integrità
 
@@ -187,15 +187,14 @@ la radice. Ricalcolala dal disco in qualsiasi momento:
 python make_provenance.py --verify
 ```
 
-La radice del sigillo della `0.1.0` è il campo `root` di `runs/v0.1.0/manifest.json`; il comando
+Il comando stampa la radice dell'esecuzione attuale, `v0.1.2`, cioè il campo `root` di `runs/v0.1.2/manifest.json`.
+L'articolo usa i numeri di `v0.1.0`, il cui registro resta in `runs/`. Le figure di `output/figures/` sono nel
+sigillo; il README, le immagini di `assets/` e le note di teoria no, e i test verificano numeri selezionati al loro
+interno.
 
-Errata: le edizioni 0.1.0 e 0.1.1 contengono un limite più stretto di quanto consenta l'arrotondamento (94,74%, ora 94,44%) e tre casi numerici estremi; vedi [ERRATA.md](ERRATA.md).
-qui sopra la stampa. La `0.1.1` aggiunge solo l'articolo e i metadati, quindi il sigillo non è cambiato. Il README, le sue immagini e
-le note di teoria stanno fuori dal sigillo; i loro numeri sono vincolati da test.
-
-Il sigillo prova che i file sigillati non sono stati alterati; non è una prova esterna della data, e una riscrittura coerente di
-file e manifesto supererebbe comunque la verifica, quindi la radice va ancorata fuori dal repository (l'archivio
-della versione su Zenodo). Il meccanismo, ciò che prova e ciò che non prova sono in
+La verifica mostra che i file corrispondono alla radice registrata; non è una prova esterna della data, e una riscrittura
+coerente di file, manifesto e catena la supererebbe comunque, quindi la radice va ancorata fuori dal repository.
+L'archivio di Zenodo lo fa per `v0.1.0`; `v0.1.2` non è ancora in nessuna versione pubblicata. Il meccanismo, ciò che prova e ciò che non prova sono in
 [`REPRODUCIBILITY.md`](REPRODUCIBILITY.md); la decisione che ha lasciato il README fuori dal sigillo è
 [`docs/adr/0004-readme-and-brand-assets-outside-the-seal.md`](docs/adr/0004-readme-and-brand-assets-outside-the-seal.md).
 
@@ -228,7 +227,8 @@ run_all.py            punto di ingresso unico; make_provenance.py costruisce e v
 </picture>
 
 [![ORCID](https://img.shields.io/badge/ORCID-0000--0002--6034--7765-a6ce39.svg)](https://orcid.org/0000-0002-6034-7765)
-[![Website](https://img.shields.io/badge/web-ulissesflores.com-informational.svg)](https://ulissesflores.com)
+[![Website](https://img.shields.io/badge/web-ulissesflores.com-informational.svg)](https://ulissesflores.com) ·
+[Pagina di questo repository](https://ulissesflores.com/it/repositorios/self-correction-ceiling)
 [![Lattes](https://img.shields.io/badge/Lattes-6905246706890561-blue.svg)](http://lattes.cnpq.br/6905246706890561)
 
 ## Citazione
@@ -254,9 +254,10 @@ elencato nel record di Zenodo (l'archivio della `0.1.0-rc1` è [10.5281/zenodo.2
 
 ## Licenza
 
-Doppia: codice sotto [Apache-2.0](LICENSE) (`LICENSES/Apache-2.0.txt`); testo, figure e dati sotto
-[CC BY 4.0](LICENSES/CC-BY-4.0.txt). Vedi [`NOTICE`](NOTICE) per il materiale di terzi che non viene
-ridistribuito. Il marchio del laboratorio non è coperto da nessuna delle due licenze.
+Doppia: codice sotto [Apache-2.0](LICENSE) (`LICENSES/Apache-2.0.txt`); testo, figure e dati
+dell'autore sotto [CC BY 4.0](LICENSES/CC-BY-4.0.txt). Il materiale di terzi conserva i propri termini: le cifre trascritte
+da Chen et al. (2025) e l'emblema dell'università sulla copertina dell'articolo. Il marchio del laboratorio non è coperto
+da nessuna delle due licenze. Vedi [`NOTICE`](NOTICE).
 
 ## Riferimenti di ancoraggio
 
@@ -273,3 +274,7 @@ ridistribuito. Il marchio del laboratorio non è coperto da nessuna delle due li
 - Arnold, T. F. (1973). The concept of coverage and its effect on the reliability model of a
   repairable system. *IEEE Transactions on Computers*, C-22.
   [doi:10.1109/T-C.1973.223703](https://doi.org/10.1109/T-C.1973.223703).
+
+## Nota di correzione
+
+**2026-12-22.** Le versioni 0.1.0 e 0.1.1 dicevano che almeno il 94,74% delle query passate a compilare non è passato a un voto 4+; con l'arrotondamento, 94,44%, se nessun voto 4+ è andato perso e nessuna query ha smesso di compilare. Corretti anche tre casi numerici estremi nell'esecuzione `v0.1.2`; nessun altro numero pubblicato cambia. Vedi [`ERRATA.md`](ERRATA.md).

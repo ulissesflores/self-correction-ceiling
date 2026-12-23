@@ -28,7 +28,8 @@ only be checked against its own hash, not regenerated.
   rendering libraries are not recreated, so figures may still differ at byte level. `requirements.lock` and
   `requirements.txt` are not among the sealed paths.
 
-`python run_all.py --publish` writes the sealed paths and re-seals; it is the only mode that does,
+Choose a new `RUN_ID` in `make_provenance.py` before publishing: a run id already in `runs/CHAIN.jsonl` cannot be sealed
+again. `python run_all.py --publish` then writes the sealed paths and seals; it is the only mode of `run_all.py` that does,
 and it seals only if the regeneration and the tests passed. It writes the outputs before the tests run, so a
 failed run can leave overwritten outputs on disk; restore them from version control before trying again.
 Plain `python make_provenance.py` (without `--verify`) builds a seal directly, bypassing the tests.
@@ -43,8 +44,8 @@ environment -> code -> data -> scores -> figures
 
 Each stage hashes to 32 bytes (the SHA-256 of one file, or an RFC 6962 Merkle tree over a set of
 files); the stages fold into one root with a domain-separated hash link; the root and the head of
-the chain are written to `runs/v0.1.0/manifest.json`, and `runs/CHAIN.jsonl` links runs. The builder rewrites the record of a run id it already holds, so the
-chain does not by itself prevent replacing `v0.1.0` with a consistent set of new files: the expected root has to
+the chain are written to `runs/<run id>/manifest.json` (now `v0.1.2`), and `runs/CHAIN.jsonl` links runs. The builder refuses
+a run id it already holds, but a consistent rewrite of files, manifest and chain would still verify: the expected root has to
 be anchored outside the repository (the Zenodo archive of the release, and the root quoted in the notes of the
 release), and a changed output needs a new run id.
 `python make_provenance.py --verify` recomputes everything from the files on disk and exits with the
@@ -67,7 +68,7 @@ ships a model, a simulation of it and the arithmetic of a published table.
 The Monte Carlo uses fixed seeds (20251109 and 20251110) and `numpy.random.default_rng`.
 `results.json` rounds every float, which is meant to keep it stable across platforms; CI is configured to run the
 byte comparison on Python 3.11, 3.12 and 3.13. If a future numpy changes the bit-generator stream,
-the comparison fails loudly and the fix is a deliberate `--publish`, never an edit of a sealed file.
+the comparison fails loudly and the fix is a deliberate `--publish` under a new `RUN_ID`, never an edit of a sealed file.
 
 ## Continuous integration
 

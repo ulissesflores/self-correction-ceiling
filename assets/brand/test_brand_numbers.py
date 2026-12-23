@@ -17,7 +17,7 @@ How to run
 
 Status
 ------
-Presentation checks; the numbers of the study are locked by ``tests/test_paper_numbers.py``.
+Presentation checks; ``tests/`` checks the numbers of the study.
 
 Author
 ------
@@ -28,6 +28,7 @@ https://github.com/ulissesflores/self-correction-ceiling
 import json
 import math
 import sys
+import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -100,6 +101,17 @@ def test_images_show_the_numbers() -> None:
             chart = (HERE / f"chart-{lang}-{theme}.svg").read_text(encoding="utf-8")
             for key in ("compile_no", "rated_no", "compile_yes", "rated_yes"):
                 assert make_brand.fmt(f[key], lang, 0) in chart
+
+
+def test_committed_images_match_the_generator() -> None:
+    """Every committed SVG is byte-identical to what ``make_brand.py`` draws from the data."""
+    f = make_brand.measure()
+    make_brand.fill_notes(f)
+    with tempfile.TemporaryDirectory() as tmp:
+        names = make_brand.write_all(make_brand.SPEC, Path(tmp), f)
+        assert sorted(names) == sorted(p.name for p in HERE.glob("*.svg"))
+        for name in names:
+            assert (HERE / name).read_bytes() == (Path(tmp) / name).read_bytes(), name
 
 
 if __name__ == "__main__":

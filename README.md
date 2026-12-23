@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/brand/banner-en-dark.svg">
-  <img alt="In the public ablation of a text-to-SQL bot, adding the query fixer raised the share that compiles by 19 points; the share rated 4+ changed by 0." src="assets/brand/banner-en-light.svg" width="100%">
+  <img alt="In the public ablation of a text-to-SQL bot, the share that compiles is 19 points higher with the query fixer; the share rated 4+ differs by 0." src="assets/brand/banner-en-light.svg" width="100%">
 </picture>
 
 **English** · [Português (Brasil)](README.pt-BR.md) · [Español](README.es.md) · [Italiano](README.it.md) · [עברית](README.he.md)
@@ -11,7 +11,7 @@
 [![Code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue.svg)](LICENSE)
 [![Content: CC BY 4.0](https://img.shields.io/badge/content-CC%20BY%204.0-lightgrey.svg)](LICENSES/CC-BY-4.0.txt)
 [![Python](https://img.shields.io/badge/python-%E2%89%A53.11-blue.svg)](.github/workflows/ci.yml)
-[![Tests](https://img.shields.io/badge/tests-published_numbers_asserted-brightgreen.svg)](tests/test_paper_numbers.py)
+[![Tests](https://img.shields.io/badge/tests-selected_numbers_asserted-brightgreen.svg)](tests/test_paper_numbers.py)
 [![Provenance](https://img.shields.io/badge/reproducible-SHA--256_chain-success.svg)](REPRODUCIBILITY.md)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18559/badge)](https://www.bestpractices.dev/projects/18559)
 
@@ -20,20 +20,15 @@
 </div>
 
 > [!IMPORTANT]
-> **Finding.** In the public ablation of the LinkedIn SQL Bot (Chen et al., 2025, Table 2; one run,
-> LLM judge, no confidence intervals), adding the query fixer without the researcher agent
-> (B.2 -> B.3, no return to retrieval) raised the share of queries that compile by **19 points**
-> while the share rated 4+ changed by **0 points**. The silent error (compiles, not rated 4+) is not observed;
-> the published totals only bound it: **29-53%** without the fixer and **48-53%** with it, a change
-> between **-5 and +24** points. The firm statement is the second range: with the fixer, about half
-> of all questions get a query that compiles without a 4+. Across the 13 configurations, the correlation
-> of compilation with the rated-4+ share is 0.27, and that of table recall with it 0.91. These are published totals; they
-> illustrate what the totals can and cannot identify and do not tell the ceiling model from other
-> explanations.
+> **Finding.** In the public ablation of the LinkedIn SQL Bot (Chen et al., 2025, Table 2; one run, one LLM judge, no
+> confidence intervals), the share of queries that compile is **19 points** higher with the query fixer, and the share rated 4+ differs by
+> **0**. The silent error (a query that compiles without a 4+) is not observed. The printed integers
+> put it at **48-53%** of the questions with the fixer. They do not say what the fixer caused, and they do not tell the
+> ceiling model from other explanations.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/brand/cards-en-dark.svg">
-  <img alt="+19 points more queries compile with the query fixer, 76% to 95%; 0 points more rated 4+, 47% to 47%; silent error with the fixer bounded at 48-53% (29-53% without it); correlation of compiling with rated 4+ is 0.27 over 13 configurations, table recall 0.91." src="assets/brand/cards-en-light.svg" width="100%">
+  <img alt="+19 points in the share that compiles: 95% with the query fixer, 76% without; 0 points in the share rated 4+: 47% with the query fixer, 47% without; 48-53% silent error with the fixer: a bound, not a measurement (29-53% without it); 0.27 correlation of compiling with the 4+ share; of table recall with it: 0.91." src="assets/brand/cards-en-light.svg" width="100%">
 </picture>
 
 This repository is the companion package of a study of the accuracy ceiling of agentic
@@ -57,7 +52,8 @@ are those of the sealed run `runs/v0.1.0`. There is no edition in another langua
    repair probability for every populated class of flagged error. Corollaries: without silencing and
    corruption, the corrector `(c, k)` sets the speed, not the ceiling; without a return to retrieval the ceiling
    falls to `R[G + (1-G)d_g] + (1-R)G0`; with silencing `e > 0` the limit is `c/(c+e)` of the flagged
-   generation errors and `rc/(rc+e)` of the flagged retrieval errors, so the ceiling is not reached; with false
+   generation errors and `rc/(rc+e)` of the flagged retrieval errors, so accuracy stays below the ceiling
+   whenever the corrector can reach some flagged error; with false
    positives (`f b > 0`) more rounds can lower accuracy; a heterogeneity identity
    `E[A] - A(E[R], E[G]) = Cov(R, G)(S - d_g F)`. See [`docs/THEORY.md`](docs/THEORY.md).
 2. **A known-answer test.** An event-level simulation that never calls the closed form agrees with
@@ -84,7 +80,7 @@ compose them for multi-agent text-to-SQL with a predominantly deterministic vali
 | Closed form | four additive parts, absorbing Markov chain per error ([`code/ceiling.py`](code/ceiling.py)) |
 | Known-answer test | 4 parameter sets x 2 seeds x 200,000 questions, max abs z = 2.186 |
 | Public evidence | Table 2 of arXiv:2507.14372 (13 configurations), Sections 3.3.4 and 4 |
-| Published numbers | aggregated in [`output/results.json`](output/results.json), asserted in [`tests/test_paper_numbers.py`](tests/test_paper_numbers.py) |
+| Published numbers | aggregated in [`output/results.json`](output/results.json); a selection is asserted in [`tests/test_paper_numbers.py`](tests/test_paper_numbers.py) |
 | Seal | `environment -> code -> data -> scores -> figures`, RFC 6962 Merkle trees linked into one root |
 
 ## See it
@@ -97,7 +93,7 @@ compose them for multi-agent text-to-SQL with a predominantly deterministic vali
 ## Quick start
 
 ```bash
-python -m venv .venv && . .venv/bin/activate
+python3 -m venv .venv && . .venv/bin/activate
 python -m pip install -r requirements.txt
 python make_provenance.py --verify   # integrity of the committed seal
 python run_all.py                    # replication: regenerate, compare, test, verify
@@ -111,7 +107,7 @@ Expected end of `python run_all.py` (the pytest dots and the "wrote" lines omitt
 [OK] figures (en) (1 s)
 [SAME] results.json
 [SAME] figures/fig_anatomy_pt.png
-  ... (the other fifteen figure files: SAME, or WARN if only the rasteriser differs)
+  ... (the other fifteen figure files: SAME, or WARN on any byte difference)
 [OK] tests (1 s)
 [OK] chain verified: root <64 hex> · chain_head <64 hex>
 [OK] provenance verify (0 s)
@@ -122,10 +118,10 @@ run_all: GREEN
 
 The silent error `S` (compiles, not rated 4+) is bounded by the published totals `C` (compile) and
 `Q` (rated 4+): `max(0, C - Q) <= S <= min(C, 100 - Q)`. With `C >= Q` (every row below) the lower bound equals `S` only if every
-query rated 4+ compiles; the ranges are computed on the published integers. `S` is not `U`: the
-part of `U` not rated 4+ lies inside `S`, but the part the judge rates 4+ is not measured, so the
-totals give no upper bound on `U` beyond the trivial `100 U <= C` (`C` is a percentage, `U` a
-fraction).
+query rated 4+ compiles; the ranges are computed on the printed integers. Allowing for the rounding of
+each total, the B.3 range is 47-53.5. `S` is not `U`. If every
+unflagged query compiles, then `100 U <= C` (`C` is a percentage, `U` a fraction) and the part of `U` not rated 4+ lies
+inside `S`; the part the judge rates 4+ is not measured, so the totals give no tighter upper bound on `U`.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/brand/chart-en-dark.svg">
@@ -137,12 +133,15 @@ fraction).
 | B.2, without the query fixer | 76 | 47 | 29-53 |
 | B.3, with the query fixer | 95 | 47 | 48-53 |
 | A.1, only schemas | 88 | 9 | 79-88 |
-| A.4, with the knowledge graph | 96 | 49 | 47-51 |
+| A.4, with clusters, attributes and examples | 96 | 49 | 47-51 |
 
-The change of the range from B.2 to B.3 is anywhere between -5 and +24 points: the totals fit a fixer that turns
-visible errors into silent ones, no change at all, and a fall. `0` points is a difference of two published
-integers, not proof of an absent effect. Only a paired table per question (does not compile, compiles and wrong,
-compiles and right) would separate these readings, and the paper does not publish one.
+The change in `S` from B.2 to B.3 lies between -5 and +24 points on the printed integers, and between -6.5
+and +25.5 allowing for rounding: the totals fit a fixer that turns visible errors into
+silent ones, no change at all, and a fall. `0` points is a difference of two published integers, not proof of an absent
+effect. Cross-tabulating compilation and rating in each configuration would identify the change in `S`; following each question
+through both would identify the individual transitions. The paper publishes neither. Over the 13 configurations, compiling
+correlates 0.27 with the share rated 4+, and table recall 0.91; the configurations share components, so this is
+descriptive.
 
 ![Published ablation with the identified range of the silent error](output/figures/fig_ablation_en.png)
 
@@ -176,7 +175,7 @@ one is in the docstring of [`scripts/make_figures.py`](scripts/make_figures.py).
 |---|---|---|
 | Proposition 1 and its corollaries hold in the stated model | That any production system is described by the model, or that its validator never revisits an accepted query | `output/results.json` and `output/figures/`, sealed |
 | The arithmetic of Table 2 is as printed; the identified ranges follow from it without further assumptions | That the data prove the mechanism or tell it from other explanations, or that the fixer is the cause (one run, one judge, no intervals) | `data/linkedin_ablation.json` (values copied from the page, with the PDF hash) |
-| The model separates `R`, `G`, `d`, `c`, `r`, `e`, `f`/`b` | That the scenario parameters estimate the case, or that the idea of a coverage ceiling is new | The seal of `runs/v0.1.0/` |
+| The model separates `R`, `G`, `d`, `c`, `r`, `e`, `f`/`b` | That the scenario parameters estimate the case, or that the idea of a coverage ceiling is new | The seal of `runs/` |
 
 ## Integrity
 
@@ -187,15 +186,13 @@ the root. Recompute it from disk at any time:
 python make_provenance.py --verify
 ```
 
-The root of the seal of `0.1.0` is the `root` field of `runs/v0.1.0/manifest.json`; the command
+The command prints the root of the current run, `v0.1.2`, which is the `root` field of `runs/v0.1.2/manifest.json`. The
+paper uses the numbers of `v0.1.0`, whose record stays in `runs/`. The figures in
+`output/figures/` are sealed; the README, the images in `assets/` and the theory notes are not, and tests check selected numbers in them.
 
-Errata: editions 0.1.0 and 0.1.1 carry a bound tighter than rounding allows (94.74%, now 94.44%) and three numerical edge cases; see [ERRATA.md](ERRATA.md).
-above prints it. `0.1.1` adds only the paper and metadata, so the seal is unchanged. The README, its pictures and
-the theory notes are outside the seal; their numbers are locked by tests instead.
-
-The seal proves that the sealed files were not altered; it is not an external date, and a consistent rewrite of
-files and manifest would also verify, so the root has to be anchored outside the repository (the Zenodo
-archive of the release). The mechanism, what it proves and what it does not are in
+Verification shows that the files match the recorded root; it does not prove the date to a third party, and a consistent rewrite of files,
+manifest and chain would also verify, so the root has to be anchored outside the repository. The Zenodo archive does that for
+`v0.1.0`; `v0.1.2` is in no release yet. The mechanism, what it proves and what it does not are in
 [`REPRODUCIBILITY.md`](REPRODUCIBILITY.md); the decision that kept the README outside the seal is
 [`docs/adr/0004-readme-and-brand-assets-outside-the-seal.md`](docs/adr/0004-readme-and-brand-assets-outside-the-seal.md).
 
@@ -228,7 +225,8 @@ run_all.py            single entry point; make_provenance.py builds and verifies
 </picture>
 
 [![ORCID](https://img.shields.io/badge/ORCID-0000--0002--6034--7765-a6ce39.svg)](https://orcid.org/0000-0002-6034-7765)
-[![Website](https://img.shields.io/badge/web-ulissesflores.com-informational.svg)](https://ulissesflores.com)
+[![Website](https://img.shields.io/badge/web-ulissesflores.com-informational.svg)](https://ulissesflores.com) ·
+[Page of this repository](https://ulissesflores.com/en/repositorios/self-correction-ceiling)
 [![Lattes](https://img.shields.io/badge/Lattes-6905246706890561-blue.svg)](http://lattes.cnpq.br/6905246706890561)
 
 ## Citation
@@ -254,9 +252,10 @@ listed on the Zenodo record (the `0.1.0-rc1` archive is [10.5281/zenodo.24041991
 
 ## License
 
-Dual: code under [Apache-2.0](LICENSE) (`LICENSES/Apache-2.0.txt`); text, figures and data under
-[CC BY 4.0](LICENSES/CC-BY-4.0.txt). See [`NOTICE`](NOTICE) for third-party material that is not
-redistributed. The laboratory mark is not covered by either license.
+Dual: code under [Apache-2.0](LICENSE) (`LICENSES/Apache-2.0.txt`); the author's text, figures and data
+under [CC BY 4.0](LICENSES/CC-BY-4.0.txt). Third-party material keeps its own terms: the figures transcribed from Chen et
+al. (2025) and the university emblem on the cover of the paper. The laboratory mark is not covered by either license. See
+[`NOTICE`](NOTICE).
 
 ## Anchor references
 
@@ -273,3 +272,7 @@ redistributed. The laboratory mark is not covered by either license.
 - Arnold, T. F. (1973). The concept of coverage and its effect on the reliability model of a
   repairable system. *IEEE Transactions on Computers*, C-22.
   [doi:10.1109/T-C.1973.223703](https://doi.org/10.1109/T-C.1973.223703).
+
+## Correction note
+
+**2026-12-22.** Versions 0.1.0 and 0.1.1 said that at least 94.74% of the newly compiling queries gained no 4+ rating; allowing for rounding, it is 94.44%, if no 4+ was lost and no query stopped compiling. Three numerical edge cases were also corrected. Run `v0.1.2` has the corrections; no other published number changes. See [`ERRATA.md`](ERRATA.md).
