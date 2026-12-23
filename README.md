@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/brand/banner-en-dark.svg">
-  <img alt="In the public ablation of a text-to-SQL bot, adding the query fixer raised the share that compiles by 19 points; the share rated 4+ changed by 0." src="assets/brand/banner-en-light.svg" width="100%">
+  <img alt="In the public ablation of a text-to-SQL bot, the share that compiles is 19 points higher with the query fixer; the share rated 4+ differs by 0." src="assets/brand/banner-en-light.svg" width="100%">
 </picture>
 
 **English** · [Português (Brasil)](README.pt-BR.md) · [Español](README.es.md) · [Italiano](README.it.md) · [עברית](README.he.md)
@@ -21,14 +21,14 @@
 
 > [!IMPORTANT]
 > **Finding.** In the public ablation of the LinkedIn SQL Bot (Chen et al., 2025, Table 2; one run, one LLM judge, no
-> confidence intervals), adding the query fixer raised the share of queries that compile by **19 points**, while the share
-> rated 4+ changed by **0**. The silent error (a query that compiles without a 4+) is not observed. The published totals
+> confidence intervals), the share of queries that compile is **19 points** higher with the query fixer, and the share rated 4+ differs by
+> **0**. The silent error (a query that compiles without a 4+) is not observed. The printed integers
 > put it at **48-53%** of the questions with the fixer. They do not say what the fixer caused, and they do not tell the
 > ceiling model from other explanations.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/brand/cards-en-dark.svg">
-  <img alt="+19 points more queries compile with the query fixer: 76% to 95%; 0 points more queries rated 4+ by the judge: 47% to 47%; 48-53% silent error with the fixer: a bound, not a measurement (29-53% without it); 0.27 correlation of compiling with rated 4+ in 13 setups; table recall: 0.91." src="assets/brand/cards-en-light.svg" width="100%">
+  <img alt="+19 points in the share that compiles: 95% with the query fixer, 76% without; 0 points in the share rated 4+: 47% with the query fixer, 47% without; 48-53% silent error with the fixer: a bound, not a measurement (29-53% without it); 0.27 correlation of compiling with the 4+ share; of table recall with it: 0.91." src="assets/brand/cards-en-light.svg" width="100%">
 </picture>
 
 This repository is the companion package of a study of the accuracy ceiling of agentic
@@ -118,7 +118,8 @@ run_all: GREEN
 
 The silent error `S` (compiles, not rated 4+) is bounded by the published totals `C` (compile) and
 `Q` (rated 4+): `max(0, C - Q) <= S <= min(C, 100 - Q)`. With `C >= Q` (every row below) the lower bound equals `S` only if every
-query rated 4+ compiles; the ranges are computed on the published integers. `S` is not `U`. If every
+query rated 4+ compiles; the ranges are computed on the printed integers. Allowing for the rounding of
+each total, the B.3 range is 47-53.5. `S` is not `U`. If every
 unflagged query compiles, then `100 U <= C` (`C` is a percentage, `U` a fraction) and the part of `U` not rated 4+ lies
 inside `S`; the part the judge rates 4+ is not measured, so the totals give no tighter upper bound on `U`.
 
@@ -134,9 +135,10 @@ inside `S`; the part the judge rates 4+ is not measured, so the totals give no t
 | A.1, only schemas | 88 | 9 | 79-88 |
 | A.4, with clusters, attributes and examples | 96 | 49 | 47-51 |
 
-The change in `S` from B.2 to B.3 lies between -5 and +24 points: the totals fit a fixer that turns visible errors into
+The change in `S` from B.2 to B.3 lies between -5 and +24 points on the printed integers, and between -6.5
+and +25.5 allowing for rounding: the totals fit a fixer that turns visible errors into
 silent ones, no change at all, and a fall. `0` points is a difference of two published integers, not proof of an absent
-effect. Counting compiling against rating in each configuration would identify the change in `S`; following each question
+effect. Cross-tabulating compilation and rating in each configuration would identify the change in `S`; following each question
 through both would identify the individual transitions. The paper publishes neither. Over the 13 configurations, compiling
 correlates 0.27 with the share rated 4+, and table recall 0.91; the configurations share components, so this is
 descriptive.
@@ -185,11 +187,11 @@ python make_provenance.py --verify
 ```
 
 The command prints the root of the current run, `v0.1.2`, which is the `root` field of `runs/v0.1.2/manifest.json`. The
-paper uses the numbers of `v0.1.0`, whose record stays in `runs/`. The README, its pictures and the theory notes are
-outside the seal; tests check selected numbers in them.
+paper uses the numbers of `v0.1.0`, whose record stays in `runs/`. The figures in
+`output/figures/` are sealed; the README, the images in `assets/` and the theory notes are not, and tests check selected numbers in them.
 
-The seal proves that the sealed files were not altered; it is not an external date, and a consistent rewrite of files and
-manifest would also verify, so the root has to be anchored outside the repository. The Zenodo archive does that for
+Verification shows that the files match the recorded root; it does not prove the date to a third party, and a consistent rewrite of files,
+manifest and chain would also verify, so the root has to be anchored outside the repository. The Zenodo archive does that for
 `v0.1.0`; `v0.1.2` is in no release yet. The mechanism, what it proves and what it does not are in
 [`REPRODUCIBILITY.md`](REPRODUCIBILITY.md); the decision that kept the README outside the seal is
 [`docs/adr/0004-readme-and-brand-assets-outside-the-seal.md`](docs/adr/0004-readme-and-brand-assets-outside-the-seal.md).
@@ -273,4 +275,4 @@ al. (2025) and the university emblem on the cover of the paper. The laboratory m
 
 ## Correction note
 
-**2026-12-22.** Versions 0.1.0 and 0.1.1 gave the lower bound on silenced queries as 94.74%; allowing for rounding, it is 94.44%. It assumes no lost 4+ rating and no compilation regression. Three numerical edge cases were also corrected. Run `v0.1.2` has the corrections; no other published number changes. See [`ERRATA.md`](ERRATA.md).
+**2026-12-22.** Versions 0.1.0 and 0.1.1 said that at least 94.74% of the newly compiling queries gained no 4+ rating; allowing for rounding, it is 94.44%, if no 4+ was lost and no query stopped compiling. Three numerical edge cases were also corrected. Run `v0.1.2` has the corrections; no other published number changes. See [`ERRATA.md`](ERRATA.md).

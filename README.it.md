@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/brand/banner-it-dark.svg">
-  <img alt="Nell'ablazione pubblica di un bot da testo a SQL, il correttore di query ha alzato di 19 punti la quota che compila; quella con voto 4+ di 0." src="assets/brand/banner-it-light.svg" width="100%">
+  <img alt="Nell'ablazione pubblica di un bot da testo a SQL, la quota che compila è di 19 punti più alta con il correttore; quella con voto 4+ differisce di 0." src="assets/brand/banner-it-light.svg" width="100%">
 </picture>
 
 [English](README.md) · [Português (Brasil)](README.pt-BR.md) · [Español](README.es.md) · **Italiano** · [עברית](README.he.md)
@@ -20,15 +20,15 @@
 </div>
 
 > [!IMPORTANT]
-> **Risultato.** Nell'ablazione pubblica del LinkedIn SQL Bot (Chen et al., 2025, Tabella 2; una esecuzione, un giudice
-> LLM, senza intervalli di confidenza), aggiungere il correttore di query ha alzato di **19 punti** la quota che compila,
-> mentre la quota con voto 4+ è variata di **0**. L'errore silenzioso (query che compila senza voto 4+) non è osservato. I
-> totali pubblicati lo collocano al **48-53%** delle domande con il correttore. Non dicono che cosa abbia causato il
+> **Risultato.** Nell'ablazione pubblica del LinkedIn SQL Bot (Chen et al., 2025, Tabella 2; un'esecuzione, un giudice
+> LLM, senza intervalli di confidenza), la quota di query che compilano è di **19 punti** più alta con il correttore di query, e la quota
+> con voto 4+ differisce di **0**. L'errore silenzioso (query che compila senza voto 4+) non è osservato. I numeri
+> interi stampati lo collocano al **48-53%** delle domande con il correttore. Non dicono che cosa abbia causato il
 > correttore, né distinguono il modello del tetto da altre spiegazioni.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/brand/cards-it-dark.svg">
-  <img alt="+19 punti in più di query che compilano con il correttore: da 76% a 95%; 0 punti in più di query con voto 4+ del giudice: da 47% a 47%; 48-53% errore silenzioso con il correttore: un limite, non una misura (29-53% senza); 0,27 correlazione tra compilare e voto 4+ in 13 configurazioni; recall tabelle: 0,91." src="assets/brand/cards-it-light.svg" width="100%">
+  <img alt="+19 punti nella quota che compila: 95% con il correttore, 76% senza; 0 punti nella quota con voto 4+: 47% con il correttore, 47% senza; 48-53% errore silenzioso con il correttore: un limite, non una misura (29-53% senza); 0,27 correlazione del compilare con la quota 4+; del recall tabelle con essa: 0,91." src="assets/brand/cards-it-light.svg" width="100%">
 </picture>
 
 Questo repository è il pacchetto di accompagnamento di uno studio sul tetto di accuratezza delle pipeline agentiche da
@@ -118,7 +118,8 @@ run_all: GREEN
 
 L'errore silenzioso `S` (compila, senza voto 4+) è limitato dai totali pubblicati `C` (compila) e
 `Q` (voto 4+): `max(0, C - Q) <= S <= min(C, 100 - Q)`. Con `C >= Q` (ogni riga qui sotto) il limite inferiore è uguale a `S` solo se ogni
-query con voto 4+ compila; gli intervalli sono calcolati sugli interi pubblicati. `S` non è `U`. Se
+query con voto 4+ compila; gli intervalli sono calcolati sugli interi stampati. Ammettendo
+l'arrotondamento di ciascun totale, l'intervallo di B.3 è 47-53,5. `S` non è `U`. Se
 ogni query non segnalata compila, allora `100 U <= C` (`C` è una percentuale, `U` una frazione) e la parte di `U` senza
 voto 4+ sta dentro `S`; la parte che il giudice valuta 4+ non è misurata, quindi i totali non danno un limite superiore
 più stretto per `U`.
@@ -135,7 +136,8 @@ più stretto per `U`.
 | A.1, solo schemi | 88 | 9 | 79-88 |
 | A.4, con cluster, attributi ed esempi | 96 | 49 | 47-51 |
 
-La variazione di `S` da B.2 a B.3 sta tra -5 e +24 punti: i totali sono compatibili con un correttore che trasforma errori
+La variazione di `S` da B.2 a B.3 sta tra -5 e +24 punti sugli interi stampati, e tra -6,5 e +25,5 con
+l'arrotondamento: i totali sono compatibili con un correttore che trasforma errori
 visibili in silenziosi, con nessun cambiamento e con un calo. `0` punti è la differenza tra due interi pubblicati, non
 prova di effetto assente. Incrociare compilazione e voto in ciascuna configurazione identificherebbe la variazione di `S`;
 seguire ogni domanda in entrambe identificherebbe le singole transizioni. L'articolo originale non pubblica né l'una né
@@ -173,7 +175,7 @@ caso con i controlli proposti (`fig_architecture`); l'affermazione dietro ciascu
 | Affermato | Non affermato | Congelato |
 |---|---|---|
 | La Proposizione 1 e i suoi corollari valgono nel modello dichiarato | Che un sistema di produzione sia descritto dal modello, o che il suo validatore non riesamini mai una query accettata | `output/results.json` e `output/figures/`, sigillati |
-| L'aritmetica della Tabella 2 è quella stampata; gli intervalli identificati ne discendono senza ipotesi aggiuntive | Che i dati provino il meccanismo o lo distinguano da altre spiegazioni, o che il correttore sia la causa (una esecuzione, un giudice, senza intervalli) | `data/linkedin_ablation.json` (valori copiati dalla pagina, con l'hash del PDF) |
+| L'aritmetica della Tabella 2 è quella stampata; gli intervalli identificati ne discendono senza ipotesi aggiuntive | Che i dati provino il meccanismo o lo distinguano da altre spiegazioni, o che il correttore sia la causa (un'esecuzione, un giudice, senza intervalli) | `data/linkedin_ablation.json` (valori copiati dalla pagina, con l'hash del PDF) |
 | Il modello separa `R`, `G`, `d`, `c`, `r`, `e`, `f`/`b` | Che i parametri degli scenari stimino il caso, o che l'idea di un tetto di copertura sia nuova | Il sigillo di `runs/` |
 
 ## Integrità
@@ -186,11 +188,12 @@ python make_provenance.py --verify
 ```
 
 Il comando stampa la radice dell'esecuzione attuale, `v0.1.2`, cioè il campo `root` di `runs/v0.1.2/manifest.json`.
-L'articolo usa i numeri di `v0.1.0`, il cui registro resta in `runs/`. Il README, le sue immagini e le note di teoria
-stanno fuori dal sigillo; i test verificano numeri selezionati al loro interno.
+L'articolo usa i numeri di `v0.1.0`, il cui registro resta in `runs/`. Le figure di `output/figures/` sono nel
+sigillo; il README, le immagini di `assets/` e le note di teoria no, e i test verificano numeri selezionati al loro
+interno.
 
-Il sigillo prova che i file sigillati non sono stati alterati; non è una prova esterna della data, e una riscrittura
-coerente di file e manifesto supererebbe comunque la verifica, quindi la radice va ancorata fuori dal repository.
+La verifica mostra che i file corrispondono alla radice registrata; non è una prova esterna della data, e una riscrittura
+coerente di file, manifesto e catena la supererebbe comunque, quindi la radice va ancorata fuori dal repository.
 L'archivio di Zenodo lo fa per `v0.1.0`; `v0.1.2` non è ancora in nessuna versione pubblicata. Il meccanismo, ciò che prova e ciò che non prova sono in
 [`REPRODUCIBILITY.md`](REPRODUCIBILITY.md); la decisione che ha lasciato il README fuori dal sigillo è
 [`docs/adr/0004-readme-and-brand-assets-outside-the-seal.md`](docs/adr/0004-readme-and-brand-assets-outside-the-seal.md).
@@ -274,4 +277,4 @@ da nessuna delle due licenze. Vedi [`NOTICE`](NOTICE).
 
 ## Nota di correzione
 
-**2026-12-22.** Le versioni 0.1.0 e 0.1.1 davano 94,74% come limite inferiore delle query silenziate; con l'arrotondamento è 94,44%. Presuppone che nessun voto 4+ sia andato perso e che nessuna query abbia smesso di compilare. Corretti anche tre casi numerici estremi nell'esecuzione `v0.1.2`; nessun altro numero pubblicato cambia. Vedi [`ERRATA.md`](ERRATA.md).
+**2026-12-22.** Le versioni 0.1.0 e 0.1.1 dicevano che almeno il 94,74% delle query passate a compilare non è passato a un voto 4+; con l'arrotondamento, 94,44%, se nessun voto 4+ è andato perso e nessuna query ha smesso di compilare. Corretti anche tre casi numerici estremi nell'esecuzione `v0.1.2`; nessun altro numero pubblicato cambia. Vedi [`ERRATA.md`](ERRATA.md).

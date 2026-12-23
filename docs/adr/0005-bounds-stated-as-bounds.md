@@ -18,12 +18,13 @@ an assumption too weak for its bound: keeping correct queries correct does not k
 
 ## Decision
 
-1. The opening gives three numbers: 19 points, 0 points and the 48-53% range. The other ranges, the change in the silent
+1. The opening gives two differences between published configurations (19 and 0 points), not effects of the fixer, and the
+   48-53% range of B.3. The other ranges, the change in the silent
    error and the correlations are in Results.
 2. Each statement about `U`, about silencing and about the silenced share carries its condition.
 3. The correction leaves the integrity section and becomes a short note at the end, in the five languages.
 4. The documentation says that tests check selected numbers. The picture generator refuses a caption of more than three
-   lines, and a test redraws every picture and compares the bytes.
+   lines, and a test redraws every brand SVG and compares the bytes.
 
 ## Consequences
 

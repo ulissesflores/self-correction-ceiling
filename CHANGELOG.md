@@ -8,7 +8,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
-- `code/ceiling.py`: `fix_probability` and `survival` are more precise in the extreme cases covered by `tests/test_model.py` (rates below machine epsilon, huge `k`); `sensitivities` returns NaN, not a crash, on the one-point domain `c = 0, e = 1`.
+- `code/ceiling.py`: `fix_probability` and `survival` are more precise in the extreme cases covered by `tests/test_model.py` (rates below machine epsilon, huge `k`); `sensitivities` returns NaN for the two derivatives in `c`, not a crash, on the one-point domain `c = 0, e = 1`.
 - `code/analysis.py`: the silenced-share bound allows rounding in the compile difference too: 0.9474 -> 0.9444 (see ERRATA.md).
 - `make_provenance.py`: the chain is append-only; sealing an existing run id fails, and an existing run directory is never reused.
 - New seal: run `v0.1.2`.

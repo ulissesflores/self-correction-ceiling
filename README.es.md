@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/brand/banner-es-dark.svg">
-  <img alt="En la ablación pública de un bot de texto a SQL, añadir el corrector de consultas subió 19 puntos la parte que compila; la parte con nota 4+ varió 0." src="assets/brand/banner-es-light.svg" width="100%">
+  <img alt="En la ablación pública de un bot de texto a SQL, la parte que compila es 19 puntos mayor con el corrector; la parte con nota 4+ difiere en 0." src="assets/brand/banner-es-light.svg" width="100%">
 </picture>
 
 [English](README.md) · [Português (Brasil)](README.pt-BR.md) · **Español** · [Italiano](README.it.md) · [עברית](README.he.md)
@@ -21,14 +21,14 @@
 
 > [!IMPORTANT]
 > **Hallazgo.** En la ablación pública del LinkedIn SQL Bot (Chen et al., 2025, Tabla 2; una ejecución, un juez LLM, sin
-> intervalos de confianza), añadir el corrector de consultas subió **19 puntos** la parte que compila, mientras que la
-> parte con nota 4+ varió **0**. El error silencioso (consulta que compila sin nota 4+) no se observa. Los totales
-> publicados lo sitúan en el **48-53%** de las preguntas con el corrector. No dicen qué causó el corrector ni distinguen
+> intervalos de confianza), la parte de consultas que compilan es **19 puntos** mayor con el corrector de consultas, y la parte con
+> nota 4+ difiere en **0**. El error silencioso (consulta que compila sin nota 4+) no se observa. Los enteros
+> impresos lo sitúan en el **48-53%** de las preguntas con el corrector. No dicen qué causó el corrector ni distinguen
 > el modelo del techo de otras explicaciones.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/brand/cards-es-dark.svg">
-  <img alt="+19 puntos más de consultas que compilan con el corrector: 76% a 95%; 0 puntos más de consultas con nota 4+ del juez: 47% a 47%; 48-53% error silencioso con el corrector: cota, no medida (29-53% sin él); 0,27 correlación de compilar con nota 4+ en 13 configuraciones; recall de tablas: 0,91." src="assets/brand/cards-es-light.svg" width="100%">
+  <img alt="+19 puntos en la parte que compila: 95% con el corrector, 76% sin él; 0 puntos en la parte con nota 4+: 47% con el corrector, 47% sin él; 48-53% error silencioso con el corrector: cota, no medida (29-53% sin él); 0,27 correlación de compilar con la parte 4+; del recall de tablas con ella: 0,91." src="assets/brand/cards-es-light.svg" width="100%">
 </picture>
 
 Este repositorio es el paquete complementario de un estudio del techo de exactitud de los pipelines agénticos de
@@ -118,7 +118,8 @@ run_all: GREEN
 
 El error silencioso `S` (compila, sin nota 4+) queda acotado por los totales publicados `C` (compila) y
 `Q` (nota 4+): `max(0, C - Q) <= S <= min(C, 100 - Q)`. Con `C >= Q` (todas las filas de abajo) la cota inferior solo iguala a `S` si toda
-consulta con nota 4+ compila; los rangos se calculan sobre los enteros publicados. `S` no es `U`. Si
+consulta con nota 4+ compila; los rangos se calculan sobre los enteros impresos. Admitiendo el
+redondeo de cada total, el rango de B.3 es 47-53,5. `S` no es `U`. Si
 toda consulta no marcada compila, entonces `100 U <= C` (`C` es un porcentaje, `U` una fracción) y la parte de `U` sin
 nota 4+ está dentro de `S`; la parte que el juez califica con 4+ no se mide, así que los totales no dan una cota superior
 más ajustada de `U`.
@@ -135,8 +136,9 @@ más ajustada de `U`.
 | A.1, solo esquemas | 88 | 9 | 79-88 |
 | A.4, con agrupaciones, atributos y ejemplos | 96 | 49 | 47-51 |
 
-El cambio de `S` de B.2 a B.3 está entre -5 y +24 puntos: los totales caben en un corrector que convierte errores visibles
-en silenciosos, en ningún cambio y en una caída. `0` puntos es la diferencia entre dos enteros publicados, no prueba de un
+El cambio de `S` de B.2 a B.3 está entre -5 y +24 puntos en los enteros impresos, y entre -6,5 y +25,5 con el
+redondeo: los totales son compatibles con una conversión de errores visibles en silenciosos, con la ausencia de cambios y
+con una disminución. `0` puntos es la diferencia entre dos enteros publicados, no prueba de un
 efecto ausente. Cruzar compilación y nota en cada configuración identificaría el cambio de `S`; seguir cada pregunta en
 ambas identificaría las transiciones individuales. El artículo original no publica ninguna de las dos cosas. En las 13
 configuraciones, la correlación de compilar con la parte con nota 4+ es 0,27, y la del recall de tablas, 0,91; las
@@ -186,11 +188,11 @@ python make_provenance.py --verify
 ```
 
 El comando imprime la raíz de la ejecución actual, `v0.1.2`, que es el campo `root` de `runs/v0.1.2/manifest.json`. El
-artículo usa los números de `v0.1.0`, cuyo registro sigue en `runs/`. El README, sus imágenes y las notas de teoría quedan
-fuera del sello; las pruebas comprueban números seleccionados en ellos.
+artículo usa los números de `v0.1.0`, cuyo registro sigue en `runs/`. Las figuras de `output/figures/` están en el sello; el
+README, las imágenes de `assets/` y las notas de teoría no, y las pruebas comprueban números seleccionados en ellos.
 
-El sello prueba que los archivos sellados no se alteraron; no aporta una prueba externa de la fecha, y una reescritura
-coherente de archivos y manifiesto también superaría la verificación, así que la raíz debe anclarse fuera del repositorio.
+La verificación muestra que los archivos coinciden con la raíz registrada; no aporta una prueba externa de la fecha, y una
+reescritura coherente de archivos, manifiesto y cadena también la superaría, así que la raíz debe anclarse fuera del repositorio.
 El archivo de Zenodo lo hace para `v0.1.0`; `v0.1.2` aún no está en ninguna versión publicada. El mecanismo, lo que prueba y lo que no están en
 [`REPRODUCIBILITY.md`](REPRODUCIBILITY.md); la decisión que dejó el README fuera del sello es
 [`docs/adr/0004-readme-and-brand-assets-outside-the-seal.md`](docs/adr/0004-readme-and-brand-assets-outside-the-seal.md).
@@ -274,4 +276,4 @@ está cubierta por ninguna de las dos licencias. Véase [`NOTICE`](NOTICE).
 
 ## Nota de corrección
 
-**2026-12-22.** Las versiones 0.1.0 y 0.1.1 daban 94,74% como límite inferior de las consultas silenciadas; con el redondeo, es 94,44%. Supone que no se perdió ninguna nota 4+ y que ninguna consulta dejó de compilar. También se corrigieron tres casos numéricos extremos en la ejecución `v0.1.2`; ningún otro número publicado cambia. Véase [`ERRATA.md`](ERRATA.md).
+**2026-12-22.** Las versiones 0.1.0 y 0.1.1 decían que al menos el 94,74% de las consultas que pasaron a compilar no pasó a tener nota 4+; con el redondeo, 94,44%, si no se perdió ninguna nota 4+ ni dejó de compilar ninguna consulta. También se corrigieron tres casos numéricos extremos en la ejecución `v0.1.2`; ningún otro número publicado cambia. Véase [`ERRATA.md`](ERRATA.md).
