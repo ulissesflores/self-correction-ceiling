@@ -11,7 +11,7 @@
 [![Código: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue.svg)](LICENSE)
 [![Contenido: CC BY 4.0](https://img.shields.io/badge/content-CC%20BY%204.0-lightgrey.svg)](LICENSES/CC-BY-4.0.txt)
 [![Python](https://img.shields.io/badge/python-%E2%89%A53.11-blue.svg)](.github/workflows/ci.yml)
-[![Pruebas](https://img.shields.io/badge/tests-published_numbers_asserted-brightgreen.svg)](tests/test_paper_numbers.py)
+[![Pruebas](https://img.shields.io/badge/tests-selected_numbers_asserted-brightgreen.svg)](tests/test_paper_numbers.py)
 [![Procedencia](https://img.shields.io/badge/reproducible-SHA--256_chain-success.svg)](REPRODUCIBILITY.md)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18559/badge)](https://www.bestpractices.dev/projects/18559)
 
@@ -20,20 +20,15 @@
 </div>
 
 > [!IMPORTANT]
-> **Hallazgo.** En la ablación pública del LinkedIn SQL Bot (Chen et al., 2025, Tabla 2; una ejecución,
-> juez LLM, sin intervalos de confianza), añadir el corrector de consultas sin el agente investigador
-> (B.2 -> B.3, sin retorno a la recuperación) subió **19 puntos** la parte de consultas que compilan
-> (de 76% a 95%), mientras que la parte con nota 4+ varió **0 puntos** (47% en ambos casos). El error silencioso (compila, sin nota 4+) no se observa;
-> los totales publicados solo lo acotan: **29-53%** sin el corrector y **48-53%** con él, un cambio
-> de entre **-5 y +24** puntos. La afirmación firme es el segundo rango: con el corrector, cerca de la mitad
-> de las preguntas recibe una consulta que compila sin nota 4+. En las 13 configuraciones, la correlación
-> de la compilación con la parte con nota 4+ es 0,27, y la del recall de tablas con ella, 0,91. Son totales publicados; ilustran
-> lo que los totales identifican y lo que no, y no distinguen el modelo del techo de otras
-> explicaciones.
+> **Hallazgo.** En la ablación pública del LinkedIn SQL Bot (Chen et al., 2025, Tabla 2; una ejecución, un juez LLM, sin
+> intervalos de confianza), añadir el corrector de consultas subió **19 puntos** la parte que compila, mientras que la
+> parte con nota 4+ varió **0**. El error silencioso (consulta que compila sin nota 4+) no se observa. Los totales
+> publicados lo sitúan en el **48-53%** de las preguntas con el corrector. No dicen qué causó el corrector ni distinguen
+> el modelo del techo de otras explicaciones.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/brand/cards-es-dark.svg">
-  <img alt="+19 puntos más de consultas compilan con el corrector, de 76% a 95%; 0 puntos más con nota 4+, de 47% a 47%; error silencioso con el corrector acotado a 48-53% (29-53% sin él); correlación entre compilar y nota 4+ de 0,27 en 13 configuraciones, recall de tablas 0,91." src="assets/brand/cards-es-light.svg" width="100%">
+  <img alt="+19 puntos más de consultas que compilan con el corrector: 76% a 95%; 0 puntos más de consultas con nota 4+ del juez: 47% a 47%; 48-53% error silencioso con el corrector: cota, no medida (29-53% sin él); 0,27 correlación de compilar con nota 4+ en 13 configuraciones; recall de tablas: 0,91." src="assets/brand/cards-es-light.svg" width="100%">
 </picture>
 
 Este repositorio es el paquete complementario de un estudio del techo de exactitud de los pipelines agénticos de
@@ -57,7 +52,8 @@ son los de la ejecución sellada `runs/v0.1.0`. Todavía no hay edición en otro
    probabilidad positiva de reparación en cada clase no vacía de errores marcados. Corolarios: sin silenciamiento y
    sin corrupción, el corrector `(c, k)` fija la velocidad, no el techo; sin retorno a la recuperación el techo
    baja a `R[G + (1-G)d_g] + (1-R)G0`; con silenciamiento `e > 0` el límite es `c/(c+e)` de los errores de
-   generación marcados y `rc/(rc+e)` de los errores de recuperación marcados, así que el techo no se alcanza; con falsos
+   generación marcados y `rc/(rc+e)` de los errores de recuperación marcados, así que la exactitud queda
+   por debajo del techo siempre que haya algún error marcado al alcance del corrector; con falsos
    positivos (`f b > 0`) más rondas pueden reducir la exactitud; una identidad de heterogeneidad
    `E[A] - A(E[R], E[G]) = Cov(R, G)(S - d_g F)`. Véase [`docs/THEORY.md`](docs/THEORY.md).
 2. **Una prueba de respuesta conocida.** Una simulación a nivel de evento, que nunca llama a la forma cerrada, coincide
@@ -84,7 +80,7 @@ componerlos para texto a SQL multiagente con validador predominantemente determi
 | Forma cerrada | cuatro términos aditivos, cadena de Markov absorbente por error ([`code/ceiling.py`](code/ceiling.py)) |
 | Prueba de respuesta conocida | 4 conjuntos de parámetros x 2 semillas x 200.000 preguntas, abs(z) máx. = 2,186 |
 | Evidencia pública | Tabla 2 de arXiv:2507.14372 (13 configuraciones), Secciones 3.3.4 y 4 |
-| Números publicados | agregados en [`output/results.json`](output/results.json), comprobados mediante aserciones en [`tests/test_paper_numbers.py`](tests/test_paper_numbers.py) |
+| Números publicados | agregados en [`output/results.json`](output/results.json); una selección se comprueba mediante aserciones en [`tests/test_paper_numbers.py`](tests/test_paper_numbers.py) |
 | Sello | `environment -> code -> data -> scores -> figures`, árboles de Merkle RFC 6962 enlazados en una sola raíz |
 
 ## Véalo funcionar
@@ -97,7 +93,7 @@ componerlos para texto a SQL multiagente con validador predominantemente determi
 ## Inicio rápido
 
 ```bash
-python -m venv .venv && . .venv/bin/activate
+python3 -m venv .venv && . .venv/bin/activate
 python -m pip install -r requirements.txt
 python make_provenance.py --verify   # integridad del sello versionado
 python run_all.py                    # replicación: regenera, compara, prueba, verifica
@@ -111,7 +107,7 @@ Final esperado de `python run_all.py` (puntos de pytest y líneas "wrote" omitid
 [OK] figures (en) (1 s)
 [SAME] results.json
 [SAME] figures/fig_anatomy_pt.png
-  ... (los otros quince archivos de figura: SAME, o WARN si solo difiere el rasterizador)
+  ... (los otros quince archivos de figura: SAME, o WARN ante cualquier byte distinto)
 [OK] tests (1 s)
 [OK] chain verified: root <64 hex> · chain_head <64 hex>
 [OK] provenance verify (0 s)
@@ -122,10 +118,10 @@ run_all: GREEN
 
 El error silencioso `S` (compila, sin nota 4+) queda acotado por los totales publicados `C` (compila) y
 `Q` (nota 4+): `max(0, C - Q) <= S <= min(C, 100 - Q)`. Con `C >= Q` (todas las filas de abajo) la cota inferior solo iguala a `S` si toda
-consulta con nota 4+ compila; los rangos se calculan sobre los enteros publicados. `S` no es `U`: la
-parte de `U` sin nota 4+ está dentro de `S`, pero la parte que el juez califica con 4+ no se mide, así que los
-totales no dan cota superior de `U` más allá de la trivial `100 U <= C` (`C` es un porcentaje, `U` una
-fracción).
+consulta con nota 4+ compila; los rangos se calculan sobre los enteros publicados. `S` no es `U`. Si
+toda consulta no marcada compila, entonces `100 U <= C` (`C` es un porcentaje, `U` una fracción) y la parte de `U` sin
+nota 4+ está dentro de `S`; la parte que el juez califica con 4+ no se mide, así que los totales no dan una cota superior
+más ajustada de `U`.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/brand/chart-es-dark.svg">
@@ -137,12 +133,14 @@ fracción).
 | B.2, sin el corrector de consultas | 76 | 47 | 29-53 |
 | B.3, con el corrector de consultas | 95 | 47 | 48-53 |
 | A.1, solo esquemas | 88 | 9 | 79-88 |
-| A.4, con el grafo de conocimiento | 96 | 49 | 47-51 |
+| A.4, con agrupaciones, atributos y ejemplos | 96 | 49 | 47-51 |
 
-El cambio del rango de B.2 a B.3 cae en cualquier punto entre -5 y +24 puntos: los totales publicados caben en un corrector que convierte
-errores visibles en silenciosos, en ningún cambio y en una caída. `0` puntos es la diferencia entre dos enteros publicados, no
-prueba de un efecto ausente. Solo una tabla pareada por pregunta (no compila, compila pero es incorrecta, compila y
-es correcta) separaría esas lecturas, y el artículo original no publica ninguna.
+El cambio de `S` de B.2 a B.3 está entre -5 y +24 puntos: los totales caben en un corrector que convierte errores visibles
+en silenciosos, en ningún cambio y en una caída. `0` puntos es la diferencia entre dos enteros publicados, no prueba de un
+efecto ausente. Cruzar compilación y nota en cada configuración identificaría el cambio de `S`; seguir cada pregunta en
+ambas identificaría las transiciones individuales. El artículo original no publica ninguna de las dos cosas. En las 13
+configuraciones, la correlación de compilar con la parte con nota 4+ es 0,27, y la del recall de tablas, 0,91; las
+configuraciones comparten componentes, así que esto es descriptivo.
 
 ![Ablación publicada con el rango identificado del error silencioso](output/figures/fig_ablation_en.png)
 
@@ -176,7 +174,7 @@ caso con los controles propuestos (`fig_architecture`); la afirmación detrás d
 |---|---|---|
 | La Proposición 1 y sus corolarios valen en el modelo declarado | Que algún sistema de producción esté descrito por el modelo, o que su validador nunca reexamine una consulta aceptada | `output/results.json` y `output/figures/`, sellados |
 | La aritmética de la Tabla 2 es la impresa; los rangos identificados se siguen de ella sin hipótesis adicionales | Que los datos prueben el mecanismo o lo distingan de otras explicaciones, o que el corrector sea la causa (una ejecución, un juez, sin intervalos) | `data/linkedin_ablation.json` (valores copiados de la página, con el hash del PDF) |
-| El modelo separa `R`, `G`, `d`, `c`, `r`, `e`, `f`/`b` | Que los parámetros de los escenarios estimen el caso, o que la idea de un techo de cobertura sea nueva | El sello de `runs/v0.1.0/` |
+| El modelo separa `R`, `G`, `d`, `c`, `r`, `e`, `f`/`b` | Que los parámetros de los escenarios estimen el caso, o que la idea de un techo de cobertura sea nueva | El sello de `runs/` |
 
 ## Integridad
 
@@ -187,15 +185,13 @@ la raíz. Recalcúlela desde el disco en cualquier momento:
 python make_provenance.py --verify
 ```
 
-La raíz del sello de la `0.1.0` es el campo `root` de `runs/v0.1.0/manifest.json`; el comando
+El comando imprime la raíz de la ejecución actual, `v0.1.2`, que es el campo `root` de `runs/v0.1.2/manifest.json`. El
+artículo usa los números de `v0.1.0`, cuyo registro sigue en `runs/`. El README, sus imágenes y las notas de teoría quedan
+fuera del sello; las pruebas comprueban números seleccionados en ellos.
 
-Fe de erratas: las ediciones 0.1.0 y 0.1.1 llevan un límite más estrecho de lo que permite el redondeo (94,74%, ahora 94,44%) y tres casos numéricos extremos; véase [ERRATA.md](ERRATA.md).
-anterior la imprime. La `0.1.1` solo añade el artículo y los metadatos, así que el sello no cambió. El README, sus imágenes y
-las notas de teoría quedan fuera del sello; sus números los fijan pruebas.
-
-El sello prueba que los archivos sellados no se alteraron; no aporta una prueba externa de la fecha, y una reescritura coherente de
-archivos y manifiesto también superaría la verificación, así que la raíz debe anclarse fuera del repositorio (el archivo
-de la versión en Zenodo). El mecanismo, lo que prueba y lo que no están en
+El sello prueba que los archivos sellados no se alteraron; no aporta una prueba externa de la fecha, y una reescritura
+coherente de archivos y manifiesto también superaría la verificación, así que la raíz debe anclarse fuera del repositorio.
+El archivo de Zenodo lo hace para `v0.1.0`; `v0.1.2` aún no está en ninguna versión publicada. El mecanismo, lo que prueba y lo que no están en
 [`REPRODUCIBILITY.md`](REPRODUCIBILITY.md); la decisión que dejó el README fuera del sello es
 [`docs/adr/0004-readme-and-brand-assets-outside-the-seal.md`](docs/adr/0004-readme-and-brand-assets-outside-the-seal.md).
 
@@ -228,7 +224,8 @@ run_all.py            punto de entrada único; make_provenance.py construye y ve
 </picture>
 
 [![ORCID](https://img.shields.io/badge/ORCID-0000--0002--6034--7765-a6ce39.svg)](https://orcid.org/0000-0002-6034-7765)
-[![Website](https://img.shields.io/badge/web-ulissesflores.com-informational.svg)](https://ulissesflores.com)
+[![Website](https://img.shields.io/badge/web-ulissesflores.com-informational.svg)](https://ulissesflores.com) ·
+[Página de este repositorio](https://ulissesflores.com/es/repositorios/self-correction-ceiling)
 [![Lattes](https://img.shields.io/badge/Lattes-6905246706890561-blue.svg)](http://lattes.cnpq.br/6905246706890561)
 
 ## Cita
@@ -254,9 +251,10 @@ listado en el registro de Zenodo (el archivo de la `0.1.0-rc1` es [10.5281/zenod
 
 ## Licencia
 
-Doble: código bajo [Apache-2.0](LICENSE) (`LICENSES/Apache-2.0.txt`); texto, figuras y datos bajo
-[CC BY 4.0](LICENSES/CC-BY-4.0.txt). Véase [`NOTICE`](NOTICE) para el material de terceros que no se
-redistribuye. La marca del laboratorio no está cubierta por ninguna de las dos licencias.
+Doble: código bajo [Apache-2.0](LICENSE) (`LICENSES/Apache-2.0.txt`); texto, figuras y datos del
+autor bajo [CC BY 4.0](LICENSES/CC-BY-4.0.txt). El material de terceros conserva sus propios términos: las cifras
+transcritas de Chen et al. (2025) y el emblema de la universidad en la portada del artículo. La marca del laboratorio no
+está cubierta por ninguna de las dos licencias. Véase [`NOTICE`](NOTICE).
 
 ## Referencias ancla
 
@@ -273,3 +271,7 @@ redistribuye. La marca del laboratorio no está cubierta por ninguna de las dos 
 - Arnold, T. F. (1973). The concept of coverage and its effect on the reliability model of a
   repairable system. *IEEE Transactions on Computers*, C-22.
   [doi:10.1109/T-C.1973.223703](https://doi.org/10.1109/T-C.1973.223703).
+
+## Nota de corrección
+
+**2026-12-22.** Las versiones 0.1.0 y 0.1.1 daban 94,74% como límite inferior de las consultas silenciadas; con el redondeo, es 94,44%. Supone que no se perdió ninguna nota 4+ y que ninguna consulta dejó de compilar. También se corrigieron tres casos numéricos extremos en la ejecución `v0.1.2`; ningún otro número publicado cambia. Véase [`ERRATA.md`](ERRATA.md).

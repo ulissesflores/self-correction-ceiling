@@ -1,4 +1,4 @@
-"""Every number the five READMEs quote is locked against the sealed results and the code."""
+"""Check selected numbers of the five READMEs against the sealed results and the code."""
 
 from __future__ import annotations
 

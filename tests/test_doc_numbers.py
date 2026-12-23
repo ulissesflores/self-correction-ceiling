@@ -1,4 +1,4 @@
-"""Numbers quoted in README.md and docs/THEORY.md are locked against the sealed results."""
+"""Check selected numbers of README.md and docs/THEORY.md against the sealed results."""
 
 from __future__ import annotations
 

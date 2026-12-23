@@ -4,7 +4,13 @@
 
 Purpose
 -------
-Draws every picture of the README from the frozen files (``data/linkedin_ablation.json``, ``output/results.json``); no number is typed by hand. Claim map ("no picture without a claim"): card 1 and card 2 and the chart, the published ablation read as printed (removing the query fixer, B.2 against B.3: compilation 76 to 95, share rated 4+ 47 to 47); card 3, the identified range of the silent error implied by the published totals (``max(0, C - Q) <= S <= min(C, 100 - Q)``), a bound and not a measurement; card 4, the correlation across the 13 configurations of the ablation between the compile share and the rated-4+ share (0.27), against table recall (0.91); the banner states the first two cards. One run, one LLM judge, no confidence intervals.
+Draws every picture of the README from the frozen files (``data/linkedin_ablation.json``,
+``output/results.json``); no number is typed by hand. Claim map ("no picture without a claim"):
+cards 1 and 2 and the chart are the published ablation as printed (without and with the query
+fixer, B.2 and B.3); card 3 is the range of the silent error implied by the published totals
+(``max(0, C - Q) <= S <= min(C, 100 - Q)``), a bound and not a measurement; card 4 is the
+correlation across the 13 configurations between the compile share and the share rated 4+, next to
+that of table recall; the banner states cards 1 and 2. One run, one LLM judge, no intervals.
 
 Inputs
 ------
@@ -95,6 +101,14 @@ def wrap(s: str, width: int) -> list[str]:
         else:
             cur = f"{cur} {w}".strip()
     return lines + [cur]
+
+
+def fit(s: str, width: int, most: int) -> list[str]:
+    """Wrap ``s`` and refuse a text that needs more than ``most`` lines, instead of cutting it."""
+    lines = wrap(s, width)
+    if len(lines) > most:
+        raise ValueError(f"{len(lines)} lines, at most {most}: {s}")
+    return lines
 
 
 def text(x, y, s, fill, size, weight=400, anchor="start", rtl=False, mono=False) -> str:
@@ -211,7 +225,7 @@ def banner(spec: dict, lang: str, theme: str, facts: dict) -> str:
             rtl,
         )
     )
-    for k, line in enumerate(wrap(tag, 78 if not rtl else 66)):
+    for k, line in enumerate(fit(tag, 78 if not rtl else 66, 2)):
         body.append(text(ax, 212 + k * 30, line, c["ink"], 22, 400, side, rtl))
     body.append(text(ax, 276, T["chips"], c["mute"], 16, 400, side, rtl))
     return svg(w, h, f"{spec['repo']}: {tag}", body)
@@ -241,7 +255,7 @@ def cards(spec: dict, lang: str, theme: str, facts: dict) -> str:
         label = (
             T["cards"][i].format(**spec["vars"](facts, lang)) if "vars" in spec else T["cards"][i]
         )
-        for k, line in enumerate(wrap(label, 30 if not rtl else 26)[:4]):
+        for k, line in enumerate(fit(label, 30 if not rtl else 26, 3)):
             body.append(text(cx, 124 + k * 21, line, c["ink"], 15, 400, anchor, rtl))
     v = spec["vars"](facts, lang) if "vars" in spec else {}
     alt = "; ".join(f"{n} {lbl.format(**v)}" for n, lbl in zip(shown, T["cards"], strict=True))
@@ -419,13 +433,13 @@ SPEC = {
             tag="In the public ablation of a text-to-SQL bot, adding the query fixer raised the share that compiles by {d_c} points; the share rated 4+ changed by {d_q}.",
             chips="ceiling 1 - U  ·  Monte Carlo known-answer test  ·  one public ablation  ·  sealed SHA-256 chain",
             cards=[
-                "points more queries compile with the query fixer (B.2 to B.3): {c_no} to {c_yes}",
+                "points more queries compile with the query fixer: {c_no} to {c_yes}",
                 "points more queries rated 4+ by the judge: {q_no} to {q_yes}",
-                "silent error with the fixer, bounded by the published totals (compiles, not rated 4+); {s_no} without it",
-                "correlation, over {n} configurations, of compiling with rated 4+; table recall: {r_t}",
+                "silent error with the fixer: a bound, not a measurement ({s_no} without it)",
+                "correlation of compiling with rated 4+ in {n} setups; table recall: {r_t}",
             ],
             chart_title="Share of queries (%) without and with the query fixer",
-            note="Table 2 of Chen et al. (2025): one run, one LLM judge, no intervals. The gap between the bars is the silent error.",
+            note="Table 2 of Chen et al. (2025): one run, one LLM judge, no intervals. The gap between the bars is the lower bound on the silent error.",
             rows=(
                 "B.2 without the fixer: compiles",
                 "B.2 without the fixer: rated 4+",
@@ -438,13 +452,13 @@ SPEC = {
             tag="Na ablação pública de um bot de texto para SQL, o corretor de consultas elevou em {d_c} pontos a parcela que compila; a com nota 4+ variou {d_q}.",
             chips="teto 1 - U  ·  teste de resposta conhecida por Monte Carlo  ·  uma ablação pública  ·  cadeia SHA-256 selada",
             cards=[
-                "pontos a mais de consultas que compilam com o corretor (B.2 para B.3): {c_no} para {c_yes}",
+                "pontos a mais de consultas que compilam com o corretor: {c_no} para {c_yes}",
                 "pontos a mais de consultas com nota 4+ do juiz: {q_no} para {q_yes}",
-                "erro silencioso com o corretor, limitado pelos totais publicados (compila, sem nota 4+); {s_no} sem ele",
-                "correlação, em {n} configurações, entre compilar e nota 4+; recall de tabelas: {r_t}",
+                "erro silencioso com o corretor: limite, não medida ({s_no} sem ele)",
+                "correlação de compilar com nota 4+ em {n} configurações; recall de tabelas: {r_t}",
             ],
             chart_title="Parcela das consultas (%) sem e com o corretor de consultas",
-            note="Tabela 2 de Chen et al. (2025): uma execução, um juiz LLM, sem intervalos. A diferença entre as barras é o erro silencioso.",
+            note="Tabela 2 de Chen et al. (2025): uma execução, um juiz LLM, sem intervalos. A diferença entre as barras é o limite inferior do erro silencioso.",
             rows=(
                 "B.2 sem o corretor: compila",
                 "B.2 sem o corretor: nota 4+",
@@ -457,13 +471,13 @@ SPEC = {
             tag="En la ablación pública de un bot de texto a SQL, añadir el corrector de consultas subió {d_c} puntos la parte que compila; la parte con nota 4+ varió {d_q}.",
             chips="techo 1 - U  ·  prueba de respuesta conocida con Monte Carlo  ·  una ablación pública  ·  cadena SHA-256 sellada",
             cards=[
-                "puntos más de consultas que compilan con el corrector (B.2 a B.3): {c_no} a {c_yes}",
+                "puntos más de consultas que compilan con el corrector: {c_no} a {c_yes}",
                 "puntos más de consultas con nota 4+ del juez: {q_no} a {q_yes}",
-                "error silencioso con el corrector, acotado por los totales publicados (compila, sin nota 4+); {s_no} sin él",
-                "correlación, en {n} configuraciones, entre compilar y nota 4+; recall de tablas: {r_t}",
+                "error silencioso con el corrector: cota, no medida ({s_no} sin él)",
+                "correlación de compilar con nota 4+ en {n} configuraciones; recall de tablas: {r_t}",
             ],
             chart_title="Parte de las consultas (%) sin y con el corrector de consultas",
-            note="Tabla 2 de Chen et al. (2025): una ejecución, un juez LLM, sin intervalos. La diferencia entre las barras es el error silencioso.",
+            note="Tabla 2 de Chen et al. (2025): una ejecución, un juez LLM, sin intervalos. La diferencia entre las barras es el límite inferior del error silencioso.",
             rows=(
                 "B.2 sin el corrector: compila",
                 "B.2 sin el corrector: nota 4+",
@@ -476,13 +490,13 @@ SPEC = {
             tag="Nell'ablazione pubblica di un bot da testo a SQL, il correttore di query ha alzato di {d_c} punti la quota che compila; quella con voto 4+ di {d_q}.",
             chips="tetto 1 - U  ·  test a risposta nota con Monte Carlo  ·  un'ablazione pubblica  ·  catena SHA-256 sigillata",
             cards=[
-                "punti in più di query che compilano con il correttore (da B.2 a B.3): da {c_no} a {c_yes}",
+                "punti in più di query che compilano con il correttore: da {c_no} a {c_yes}",
                 "punti in più di query con voto 4+ del giudice: da {q_no} a {q_yes}",
-                "errore silenzioso con il correttore, limitato dai totali pubblicati (compila, senza voto 4+); {s_no} senza",
-                "correlazione, su {n} configurazioni, tra compilare e voto 4+; recall delle tabelle: {r_t}",
+                "errore silenzioso con il correttore: un limite, non una misura ({s_no} senza)",
+                "correlazione tra compilare e voto 4+ in {n} configurazioni; recall tabelle: {r_t}",
             ],
             chart_title="Quota delle query (%) senza e con il correttore di query",
-            note="Tabella 2 di Chen et al. (2025): una esecuzione, un giudice LLM, senza intervalli. Il divario tra le barre è l'errore silenzioso.",
+            note="Tabella 2 di Chen et al. (2025): una esecuzione, un giudice LLM, senza intervalli. Il divario tra le barre è il limite inferiore dell'errore silenzioso.",
             rows=(
                 "B.2 senza il correttore: compila",
                 "B.2 senza il correttore: voto 4+",
@@ -492,16 +506,16 @@ SPEC = {
         ),
         "he": dict(
             title="תקרת התיקון העצמי",
-            tag="באבלציה הציבורית של בוט טקסט ל-SQL, מתקן השאילתות העלה ב-{d_c} נקודות את שיעור הקומפילציה; הציון {g} השתנה ב-{d_q}.",
+            tag="באבלציה הציבורית של בוט טקסט ל-SQL, מתקן השאילתות העלה ב-{d_c} נקודות את שיעור הקומפילציה; שיעור הציון {g} השתנה ב-{d_q}.",
             chips="תקרה 1 - U  ·  בדיקת תשובה ידועה במונטה קרלו  ·  אבלציה ציבורית אחת  ·  שרשרת SHA-256 חתומה",
             cards=[
-                "נקודות יותר שאילתות שמתקמפלות עם המתקן (B.2 ל-B.3): מ-{c_no} ל-{c_yes}",
+                "נקודות יותר שאילתות שמתקמפלות עם המתקן: מ-{c_no} ל-{c_yes}",
                 "נקודות יותר שאילתות בציון {g} של השופט: מ-{q_no} ל-{q_yes}",
-                "שגיאה שקטה עם המתקן, חסומה בסכומים שפורסמו (מתקמפל, בלי ציון {g}); {s_no} בלעדיו",
-                "מתאם, על פני {n} תצורות, בין קומפילציה לציון {g}; אחזור טבלאות: {r_t}",
+                "שגיאה שקטה עם המתקן: חסם, לא מדידה ({s_no} בלעדיו)",
+                "מתאם בין קומפילציה לציון {g} ב-{n} תצורות; אחזור טבלאות: {r_t}",
             ],
             chart_title="שיעור השאילתות (%) בלי המתקן ועם המתקן",
-            note="טבלה 2 אצל Chen ואחרים (2025): הרצה אחת, שופט LLM אחד, בלי רווחי סמך. הפער בין העמודות הוא השגיאה השקטה.",
+            note="טבלה 2 אצל Chen ואחרים (2025): הרצה אחת, שופט LLM אחד, בלי רווחי סמך. הפער בין העמודות הוא החסם התחתון של השגיאה השקטה.",
             rows=(
                 "B.2 בלי המתקן: מתקמפלות",
                 "B.2 בלי המתקן: ציון 4 ומעלה",
@@ -536,7 +550,7 @@ for _i, (_key, _tone) in enumerate(
     )
 
 
-def _fill_notes(facts: dict) -> None:
+def fill_notes(facts: dict) -> None:
     """Put the chart note of each language into the chart spec."""
     for lang, t in SPEC["text"].items():
         SPEC["chart"].setdefault("note", {})[lang] = t["note"].format(**_vars(facts, lang))
@@ -545,7 +559,7 @@ def _fill_notes(facts: dict) -> None:
 def main() -> None:
     """Write ``facts.json`` and every SVG next to this file."""
     facts = measure()
-    _fill_notes(facts)
+    fill_notes(facts)
     (OUT / "facts.json").write_text(json.dumps(facts, indent=2) + "\n", encoding="utf-8")
     names = write_all(SPEC, OUT, facts)
     print(f"{len(names)} images + facts.json")

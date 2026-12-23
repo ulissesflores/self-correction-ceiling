@@ -101,7 +101,8 @@ the closed form gives `R G + R (1 - G) d_g + (1 - R) G0 + (1 - R)(1 - G0) d_r`, 
    unreachable and the ceiling is `R [G + (1 - G) d_g] + (1 - R) G0`, the linear-pipeline bound.
 3. **Silencing and false positives.** With `e > 0` the loop ends in a silent error with probability
    `e/(q + e)`, so the limit as `k -> infinity` is `c/(c + e)` of the flagged generation errors
-   (and `r c/(r c + e)` of the flagged retrieval errors): the ceiling is not reached. With
+   (and `r c/(r c + e)` of the flagged retrieval errors): accuracy stays below the ceiling whenever the corrector
+   can reach some flagged error (with `d_g = d_r = 0` there is none, and accuracy equals the ceiling). With
    `f b > 0`, `S` decreases in `k`, so extra rounds can lower accuracy. Whether they do depends on the
    increment `A(k+1) - A(k)`, a sum of the repair gains of the two flagged classes minus the
    corruption loss of the correct queries; the best `k` can be 0 or finite, and it need not exist: with
@@ -150,8 +151,8 @@ computed on the published integers (each total carries up to half a point of rou
 The firm statement is the B.3 range: with the fixer, about half of all questions get a query that
 compiles without a 4+. The rise of the range is **consistent with** a fixer that converts visible
 into silent errors, and equally with zero conversion (the fixed queries already rated 4+ before
-they compiled); only a paired transition matrix (does not compile / compiles and wrong / compiles
-and right, per question) would separate the readings. Across the 13 configurations of the
+they compiled); compiling counted against rating in each configuration would identify the change in
+`S`, and paired observations per question the individual transitions. Across the 13 configurations of the
 ablation, the correlation between compilation and the rated-4+ share is 0.27, against 0.91 between
 table recall and that share (descriptive; the configurations share components, so this is not a
 causal estimate). Two configurations that differ by one component can move by several points (A.4 49, A.5 42,
@@ -159,14 +160,13 @@ a drop of 7), and the neighbouring steps of the cumulative ablation move by more
 +25); with one run per configuration, a difference cannot be split into an effect of the change
 and evaluation noise.
 
-`S` is not `U`. The queries in `U` compile, so the part of `U` that is not rated 4+ lies inside
-`S`; the part of `U` that the judge rates 4+ (a 4 admits an almost-correct query) is not measured.
-The totals therefore bound `S` but give no upper bound on `U` beyond the trivial `100 U <= C` (`C` is a
+`S` is not `U`. The model has no compilation variable; if every unflagged query compiles, then `100 U <= C` and the
+part of `U` that is not rated 4+ lies inside `S`; the part of `U` that the judge rates 4+ (a 4 admits an almost-correct query) is not measured.
+The totals therefore bound `S` but give no tighter upper bound on `U` than `100 U <= C` (`C` is a
 percentage, `U` a fraction).
 
-A secondary number needs extra assumptions: if the fixer neither broke queries that were already
-correct nor made a compiling query stop compiling (untestable without paired data), at most
-about 5% of the queries it moved into "compiles" can have become correct (`1/19 = 5.3%` on the printed integers,
+A secondary number needs extra assumptions: if no question lost a 4+ and no compiling query stopped compiling
+(untestable without paired data), at most about 5% of the queries the fixer moved into "compiles" can have gained a 4+ (`1/19 = 5.3%` on the printed integers,
 `1/18 = 5.6%` allowing half a point of rounding in each total). A rating of 4+ is also an imperfect proxy for
 a correct query (the authors report that a wrong date filter can still be rated 4+), and a query that compiles
 without being correct was not necessarily made silent by the fixer: that needs paired observations. The figure
